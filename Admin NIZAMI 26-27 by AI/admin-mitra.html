@@ -175,6 +175,99 @@
         display: block;
       }
 
+      /* PANEL HARGA BONUS MINYAK */
+      .oil-config-wrap {
+        padding: 12px 15px 0 15px;
+      }
+      .oil-toggle-btn {
+        width: 100%;
+        background: linear-gradient(135deg, #252010, #1a1812);
+        border: 1px solid rgba(255, 215, 0, 0.35);
+        color: var(--primary);
+        padding: 11px 14px;
+        border-radius: 12px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .oil-panel {
+        display: none;
+        background: #191919;
+        border: 1px solid #333;
+        border-top: none;
+        border-radius: 0 0 12px 12px;
+        padding: 14px;
+        margin-top: -4px;
+      }
+      .oil-panel.open {
+        display: block;
+      }
+      .oil-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .oil-item label {
+        display: block;
+        font-size: 0.72rem;
+        color: #bbb;
+        margin-bottom: 2px;
+      }
+      .oil-item small {
+        display: block;
+        font-size: 0.65rem;
+        color: #777;
+        margin-bottom: 5px;
+      }
+      .oil-input-group {
+        display: flex;
+        align-items: center;
+        background: #111;
+        border: 1px solid #444;
+        border-radius: 8px;
+        padding: 0 9px;
+      }
+      .oil-input-group:focus-within {
+        border-color: var(--primary);
+      }
+      .oil-input-group span {
+        font-size: 0.78rem;
+        color: #888;
+        margin-right: 5px;
+      }
+      .oil-input {
+        width: 100%;
+        background: transparent;
+        border: none;
+        color: var(--primary);
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 8px 0;
+        outline: none;
+      }
+      .oil-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px dashed #2e2e2e;
+        font-size: 0.72rem;
+        color: var(--success);
+      }
+      .btn-reset-oil {
+        background: #2a2a2a;
+        color: #ccc;
+        border: 1px solid #444;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        cursor: pointer;
+      }
+
       /* ANALYTICS CARDS */
       #listArea {
         padding: 15px;
@@ -718,6 +811,54 @@
       </div>
     </div>
 
+    <!-- PENGATURAN HARGA BONUS MINYAK (AUTO-SAVE) -->
+    <div class="oil-config-wrap">
+      <button type="button" class="oil-toggle-btn" onclick="toggleOilPanel()">
+        <span><i class="fas fa-oil-can"></i> Patokan Harga Bonus Minyak (Paket Uang Tamat)</span>
+        <i class="fas fa-chevron-down" id="oilChevron"></i>
+      </button>
+      <div class="oil-panel" id="oilPanel">
+        <div class="oil-grid">
+          <div class="oil-item">
+            <label>Minyak 1 Liter</label>
+            <small>Paket Uang 5.000</small>
+            <div class="oil-input-group">
+              <span>Rp</span>
+              <input type="text" inputmode="numeric" id="oil1L" class="oil-input" oninput="onOilPriceChange(1, this)" />
+            </div>
+          </div>
+          <div class="oil-item">
+            <label>Minyak 2 Liter</label>
+            <small>Paket Uang 10.000</small>
+            <div class="oil-input-group">
+              <span>Rp</span>
+              <input type="text" inputmode="numeric" id="oil2L" class="oil-input" oninput="onOilPriceChange(2, this)" />
+            </div>
+          </div>
+          <div class="oil-item">
+            <label>Minyak 4 Liter</label>
+            <small>Paket Uang 20.000</small>
+            <div class="oil-input-group">
+              <span>Rp</span>
+              <input type="text" inputmode="numeric" id="oil4L" class="oil-input" oninput="onOilPriceChange(4, this)" />
+            </div>
+          </div>
+          <div class="oil-item">
+            <label>Minyak 5 Liter</label>
+            <small>Paket Uang 25.000 & 30.000</small>
+            <div class="oil-input-group">
+              <span>Rp</span>
+              <input type="text" inputmode="numeric" id="oil5L" class="oil-input" oninput="onOilPriceChange(5, this)" />
+            </div>
+          </div>
+        </div>
+        <div class="oil-footer">
+          <span id="oilSaveStatus"><i class="fas fa-check-circle"></i> Tersimpan otomatis & rumus fee aktif</span>
+          <button type="button" class="btn-reset-oil" onclick="resetOilPrices()">Reset Default</button>
+        </div>
+      </div>
+    </div>
+
     <div id="listArea">
       <div style="text-align: center; padding: 50px; color: #666">
         <i
@@ -985,6 +1126,10 @@
     <script src="script.js"></script>
     <script>
       const BASE_MITRA_URL = "https://nizami-26-27-fix.vercel.app/mitra.html";
+      const OIL_STORAGE_KEY = "nizami_harga_minyak_v1";
+      const DEFAULT_OIL_PRICES = { 1: 22000, 2: 43000, 4: 86000, 5: 110000 };
+
+      let oilPrices = loadOilPrices();
       let allMitra = [];
       let currentStatusFilter = "ALL";
       let currentPopupRawList = [];
@@ -992,6 +1137,148 @@
       let currentPopupMitra = null;
       let currentPopupTitle = "";
       let isFeeModalActive = false;
+
+      function loadOilPrices() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(OIL_STORAGE_KEY));
+          if (saved && typeof saved === "object") {
+            return {
+              1: Number(saved[1]) >= 0 ? Number(saved[1]) : DEFAULT_OIL_PRICES[1],
+              2: Number(saved[2]) >= 0 ? Number(saved[2]) : DEFAULT_OIL_PRICES[2],
+              4: Number(saved[4]) >= 0 ? Number(saved[4]) : DEFAULT_OIL_PRICES[4],
+              5: Number(saved[5]) >= 0 ? Number(saved[5]) : DEFAULT_OIL_PRICES[5],
+            };
+          }
+        } catch (e) {}
+        return { ...DEFAULT_OIL_PRICES };
+      }
+
+      function renderOilInputs() {
+        document.getElementById("oil1L").value = (oilPrices[1] || 0).toLocaleString("id-ID");
+        document.getElementById("oil2L").value = (oilPrices[2] || 0).toLocaleString("id-ID");
+        document.getElementById("oil4L").value = (oilPrices[4] || 0).toLocaleString("id-ID");
+        document.getElementById("oil5L").value = (oilPrices[5] || 0).toLocaleString("id-ID");
+      }
+
+      function toggleOilPanel() {
+        const panel = document.getElementById("oilPanel");
+        const chev = document.getElementById("oilChevron");
+        panel.classList.toggle("open");
+        chev.className = panel.classList.contains("open")
+          ? "fas fa-chevron-up"
+          : "fas fa-chevron-down";
+      }
+
+      function onOilPriceChange(liter, inputEl) {
+        formatInputRibuan(inputEl);
+        oilPrices[liter] = parseRibuan(inputEl.value);
+        localStorage.setItem(OIL_STORAGE_KEY, JSON.stringify(oilPrices));
+
+        const statusEl = document.getElementById("oilSaveStatus");
+        if (statusEl) {
+          statusEl.innerHTML = '<i class="fas fa-check-circle"></i> Tersimpan otomatis & fee diperbarui';
+        }
+
+        recalculateAllMitraFees();
+        updateGlobalSummary();
+        applyMainFilters();
+      }
+
+      function resetOilPrices() {
+        oilPrices = { ...DEFAULT_OIL_PRICES };
+        localStorage.setItem(OIL_STORAGE_KEY, JSON.stringify(oilPrices));
+        renderOilInputs();
+        recalculateAllMitraFees();
+        updateGlobalSummary();
+        applyMainFilters();
+        showToast("Harga minyak dikembalikan ke standar!");
+      }
+
+      function recalculateAllMitraFees() {
+        allMitra.forEach((m) => {
+          const listTotal = m.stats?.list?.total || [];
+          if (listTotal.length > 0 && listTotal[0].totalNilaiStoran === undefined) return;
+
+          let feeAkumulasi = 0;
+          let feeDetails = [];
+
+          listTotal.forEach((p) => {
+            const paketLower = String(p.paket || "").toLowerCase();
+            const tercapai = Number(p.tercapai) || 0;
+            const targetTotal = Number(p.targetTotal) || 0;
+            const targetBarang = Number(p.targetBarang) || 0;
+            const totalNilaiStoran = Number(p.totalNilaiStoran) || 0;
+            const saldoAktif = Number(p.saldoAktif) || 0;
+            const feeCheckout = Number(p.feeCheckout) || 0;
+            const selisihLabaMingguan = Number(p.selisihLabaMingguan) || 0;
+
+            let totalFeePeserta = 0;
+            let ketFee = "";
+
+            if (feeCheckout > 0) {
+              // ATURAN 4: Checkout pertengahan waktu dari Kolom Q
+              totalFeePeserta = feeCheckout;
+              ketFee = "Fee Checkout (Putus Kontrak)";
+            } else if (paketLower.includes("uang")) {
+              // ATURAN 2: Paket Uang -> Jika tamat potong bonus minyak, jika belum tamat tanpa potongan minyak
+              const potonganAdmin = Math.max(0, totalNilaiStoran - saldoAktif);
+              const isTamat = targetTotal > 0 && tercapai >= targetTotal;
+              let literBonus = 0;
+
+              if (isTamat) {
+                const matchAngka = String(p.paket).replace(/\./g, "").match(/\d+/);
+                const nominalPaket = matchAngka ? Number(matchAngka[0]) : 0;
+                if (nominalPaket === 30000 || nominalPaket === 25000) literBonus = 5;
+                else if (nominalPaket === 20000) literBonus = 4;
+                else if (nominalPaket === 10000) literBonus = 2;
+                else if (nominalPaket === 5000) literBonus = 1;
+              }
+
+              const hargaMinyak = literBonus > 0 ? Number(oilPrices[literBonus] || 0) : 0;
+              const dasarFee = Math.max(0, potonganAdmin - hargaMinyak);
+
+              if (dasarFee > 0) {
+                totalFeePeserta = Math.round(dasarFee * 0.4);
+                ketFee =
+                  isTamat && literBonus > 0
+                    ? `Fee Uang Tamat 40% (Pot. Rp ${potonganAdmin.toLocaleString("id-ID")} - Minyak ${literBonus}L Rp ${hargaMinyak.toLocaleString("id-ID")})`
+                    : `Fee Paket Uang 40% (Potongan Rp ${potonganAdmin.toLocaleString("id-ID")})`;
+              }
+            } else if (paketLower.includes("mingguan")) {
+              // ATURAN 3: Paket Mingguan -> 40% dari (Total Harga Jual - Total Harga Beli) saat tamat
+              if (targetTotal > 0 && tercapai >= targetTotal) {
+                totalFeePeserta = Math.round(selisihLabaMingguan * 0.4);
+                ketFee = `Fee Mingguan 40% (Laba Rp ${selisihLabaMingguan.toLocaleString("id-ID")})`;
+              }
+            } else {
+              // ATURAN 1: Selain Mingguan & Uang -> Rp 40.000 saat Lunas Barang
+              if (targetBarang > 0 && tercapai >= targetBarang) {
+                totalFeePeserta = 40000;
+                ketFee = "Fee Lunas Barang";
+              }
+            }
+
+            if (totalFeePeserta > 0) {
+              feeDetails.push({
+                nama: p.nama,
+                paket: p.paket,
+                nominal: totalFeePeserta,
+                keterangan: ketFee,
+              });
+            }
+
+            feeAkumulasi += totalFeePeserta;
+          });
+
+          m.total_fee = feeAkumulasi;
+          m.fee_satuan =
+            listTotal.length > 0 ? Math.round(feeAkumulasi / listTotal.length) : 0;
+          if (m.stats) {
+            m.stats.feeAkumulasi = feeAkumulasi;
+            m.stats.feeDetails = feeDetails;
+          }
+        });
+      }
 
       document.addEventListener("click", function (e) {
         if (!e.target.closest(".action-menu-container")) {
@@ -1096,6 +1383,7 @@
 
         if (Array.isArray(data)) {
           allMitra = data;
+          recalculateAllMitraFees();
           updateGlobalSummary();
           applyMainFilters();
         } else {
@@ -1634,6 +1922,7 @@
         btn.disabled = false;
       }
 
+      renderOilInputs();
       load();
     </script>
   </body>
