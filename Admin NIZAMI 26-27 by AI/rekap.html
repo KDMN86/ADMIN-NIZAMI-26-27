@@ -1140,7 +1140,7 @@
             class="btn-filter-status active"
             onclick="setFilterStokLogistik('ALL')"
           >
-            <i class="fas fa-list"></i> Semua
+            <i class="fas fa-list"></i> Semua <span id="cntStokAll">(0)</span>
           </button>
           <button
             type="button"
@@ -1148,7 +1148,7 @@
             class="btn-filter-status"
             onclick="setFilterStokLogistik('KURANG')"
           >
-            <i class="fas fa-exclamation-triangle"></i> Kurang
+            <i class="fas fa-exclamation-triangle"></i> Kurang <span id="cntStokKurang">(0)</span>
           </button>
           <button
             type="button"
@@ -1156,7 +1156,7 @@
             class="btn-filter-status"
             onclick="setFilterStokLogistik('AMAN')"
           >
-            <i class="fas fa-check-circle"></i> Aman
+            <i class="fas fa-check-circle"></i> Aman <span id="cntStokAman">(0)</span>
           </button>
         </div>
 
@@ -1662,16 +1662,31 @@
                 ><i class="fas fa-wallet"></i> Catat & Riwayat Pengeluaran
                 Lainnya</span
               >
-              <i
-                class="fas fa-chevron-down"
-                id="iconPengeluaranLain"
-                style="
-                  color: #888;
-                  font-size: 0.8rem;
-                  transition: transform 0.2s;
-                  transform: rotate(180deg);
-                "
-              ></i>
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span
+                  id="lblTotalKasLainHeader"
+                  style="
+                    font-size: 0.78rem;
+                    font-weight: bold;
+                    color: var(--danger);
+                    background: rgba(255, 77, 77, 0.12);
+                    border: 1px solid rgba(255, 77, 77, 0.3);
+                    padding: 2px 8px;
+                    border-radius: 6px;
+                  "
+                  >Rp 0</span
+                >
+                <i
+                  class="fas fa-chevron-down"
+                  id="iconPengeluaranLain"
+                  style="
+                    color: #888;
+                    font-size: 0.8rem;
+                    transition: transform 0.2s;
+                    transform: rotate(180deg);
+                  "
+                ></i>
+              </div>
             </div>
             <div
               id="secPengeluaranLain"
@@ -1754,21 +1769,44 @@
                 justify-content: space-between;
                 align-items: center;
                 margin-bottom: 6px;
+                gap: 8px;
               "
             >
               <h4 style="color: #fff; font-size: 0.85rem; margin: 0">
                 <i class="fas fa-boxes-stacked"></i> Rincian Belanja Barang
                 (Masuk Gudang)
               </h4>
-              <span
-                id="lblTotalItemCatatan"
+              <div
                 style="
-                  font-size: 0.75rem;
-                  color: var(--primary);
-                  font-weight: bold;
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  flex-shrink: 0;
                 "
-                >0 Item</span
               >
+                <span
+                  id="lblTotalBelanjaCatatan"
+                  style="
+                    font-size: 0.78rem;
+                    color: var(--danger);
+                    font-weight: bold;
+                    background: rgba(255, 77, 77, 0.12);
+                    border: 1px solid rgba(255, 77, 77, 0.3);
+                    padding: 2px 8px;
+                    border-radius: 6px;
+                  "
+                  >Rp 0</span
+                >
+                <span
+                  id="lblTotalItemCatatan"
+                  style="
+                    font-size: 0.75rem;
+                    color: var(--primary);
+                    font-weight: bold;
+                  "
+                  >0 Item</span
+                >
+              </div>
             </div>
             <div class="search-input-wrap" style="margin: 0">
               <i
@@ -1827,6 +1865,7 @@
       let dataBelanjaGlobal = [];
       let dataRiwayatGudangGlobal = [];
       let dataFixBarangGlobal = []; // Data barang dari sheet FIX_BARANG
+let mapJumlahFixPeserta = {};
 
       function formatUang(angka) {
         return new Intl.NumberFormat("id-ID", {
@@ -1924,12 +1963,27 @@
             resFixList.list.forEach((id) => setSudahFixServer.add(String(id)));
           }
 
+         mapJumlahFixPeserta = {};
           if (
             resBelanjaFix &&
             resBelanjaFix.success &&
             Array.isArray(resBelanjaFix.data)
           ) {
             dataFixBarangGlobal = resBelanjaFix.data;
+            dataFixBarangGlobal.forEach((fb) => {
+              if (fb.detail && Array.isArray(fb.detail)) {
+                fb.detail.forEach((d) => {
+                  let pid = String(d.id_peserta || "").trim();
+                  if (!pid) return;
+                  let keyUpper = pid.toUpperCase();
+                  if (!mapJumlahFixPeserta[keyUpper]) {
+                    mapJumlahFixPeserta[keyUpper] = { jenis: 0, qty: 0 };
+                  }
+                  mapJumlahFixPeserta[keyUpper].jenis += 1;
+                  mapJumlahFixPeserta[keyUpper].qty += Number(d.qty) || 0;
+                });
+              }
+            });
           }
 
           if (resStats && resStats.paketBreakdown) {
@@ -2170,26 +2224,35 @@
           bulkArea.style.display = "none";
         }
 
-        // OPTIMASI PERFORMA: Gabungkan HTML lebih dulu, baru masukkan ke DOM sekaligus
+       // OPTIMASI PERFORMA: Gabungkan HTML lebih dulu, baru masukkan ke DOM sekaligus
         if (hasil.length > 0) {
           let htmlBuffer = "";
           hasil.slice(0, 50).forEach((p) => {
             let isSudah = setSudahFixServer.has(p.id);
+            let infoJml = getRingkasanBarangTerpilih(p.id);
+
             let badgeHtml = isSudah
               ? `<span class="badge-status-pilih badge-sudah" id="badge-status-wrap-${p.id}"><i class="fas fa-check-circle"></i> Sudah Dipilih</span>`
               : `<span class="badge-status-pilih badge-belum" id="badge-status-wrap-${p.id}"><i class="fas fa-clock"></i> Belum Dipilih</span>`;
+
+            let badgeJmlHtml = isSudah
+              ? renderHtmlBadgeJumlahBarang(infoJml)
+              : "";
 
             htmlBuffer += `
       <div class="peserta-item-wrapper">
         <div class="peserta-header" onclick="toggleDropdownPesanan('${p.id}', '${p.nama.replace(/'/g, "\\'")}', '${p.paket.replace(/'/g, "\\'")}')">
           <div style="flex:1;">
-            <div style="color:#fff; font-weight:bold; font-size:0.9rem; margin-bottom:4px; display:flex; justify-content:space-between;">
+            <div style="color:#fff; font-weight:bold; font-size:0.9rem; margin-bottom:4px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
               <span>${p.nama} <span style="font-size:0.75rem; color:#aaa;">- ${p.mitra}</span></span>${badgeHtml}
             </div>
-            <div style="display:flex; gap:4px; flex-wrap:wrap; margin-bottom:4px;">
-              <span class="badge-freq"><i class="fas fa-coins"></i> ${p.freq}x Setor</span>
-              <span class="badge-mitra">${p.paket}</span>
-              <span class="badge-mitra" style="background: rgba(255, 255, 255, 0.1); color: #ddd; border-color: #555;">Rp ${formatUang(p.nilai_setoran)}/Setor</span>
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; margin-bottom:4px;">
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="badge-freq"><i class="fas fa-coins"></i> ${p.freq}x Setor</span>
+                <span class="badge-mitra">${p.paket}</span>
+                <span class="badge-mitra" style="background: rgba(255, 255, 255, 0.1); color: #ddd; border-color: #555;">Rp ${formatUang(p.nilai_setoran)}/Setor</span>
+              </div>
+              <span id="badge-jml-barang-${p.id}" style="flex-shrink:0;">${badgeJmlHtml}</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:flex-end;">
               <span style="color:#666; font-size:0.73rem;">ID: ${p.id}</span>
@@ -2211,7 +2274,6 @@
           boxList.innerHTML = `<div style="padding:20px; text-align:center; color:#ff4d4d; font-size:0.85rem;">Peserta tidak ditemukan dari kriteria tersebut.</div>`;
         }
       }
-
       async function toggleDropdownPesanan(id, pNama, pPaket) {
         const dropdown = document.getElementById(`dropdown-${id}`);
         const icon = document.getElementById(`icon-${id}`);
@@ -2269,6 +2331,7 @@
                   };
                 });
                 renderBarangPeserta(id, pNama, pPaket);
+              perbaruiBadgeStatusPeserta(id);
               }
             } catch (e) {
               console.error(e);
@@ -2365,22 +2428,52 @@
         perbaruiBadgeStatusPeserta(id);
       }
 
+      function getRingkasanBarangTerpilih(id) {
+        if (allDataBarangPeserta[id]) {
+          let itemsChecked = allDataBarangPeserta[id].filter(
+            (b) =>
+              (b.status_fix == 1 || b.status == 1) && (Number(b.qty) || 0) > 0,
+          );
+          let totalQty = itemsChecked.reduce(
+            (acc, b) => acc + (Number(b.qty) || 0),
+            0,
+          );
+          return { jenis: itemsChecked.length, qty: totalQty };
+        }
+        let keyUpper = String(id || "").trim().toUpperCase();
+        return mapJumlahFixPeserta[keyUpper] || { jenis: 0, qty: 0 };
+      }
+
+      function renderHtmlBadgeJumlahBarang(infoJml) {
+        if (!infoJml || infoJml.jenis === 0) {
+          return `<span style="background: rgba(255, 77, 77, 0.15); color: var(--danger); border: 1px solid rgba(255, 77, 77, 0.45); padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: bold; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><i class="fas fa-exclamation-triangle"></i> 0 Barang</span>`;
+        }
+        return `<span style="background: rgba(255, 215, 0, 0.12); color: var(--primary); border: 1px solid rgba(255, 215, 0, 0.35); padding: 2px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: bold; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px;"><i class="fas fa-box"></i> ${infoJml.jenis} Barang (${infoJml.qty} Pcs)</span>`;
+      }
+
       function perbaruiBadgeStatusPeserta(id) {
         const wrapBadge = document.getElementById(`badge-status-wrap-${id}`);
+        const wrapJml = document.getElementById(`badge-jml-barang-${id}`);
         if (!wrapBadge) return;
 
-        let isSudah =
-          allDataBarangPeserta[id] &&
-          allDataBarangPeserta[id].some(
-            (b) => (b.status_fix == 1 || b.status == 1) && b.qty > 0,
-          );
+        let infoJml = getRingkasanBarangTerpilih(id);
+        let keyUpper = String(id || "").trim().toUpperCase();
+        mapJumlahFixPeserta[keyUpper] = infoJml;
+
+        let isSudah = infoJml.jenis > 0 || setSudahFixServer.has(id);
 
         if (isSudah) {
           setSudahFixServer.add(id);
           wrapBadge.outerHTML = `<span class="badge-status-pilih badge-sudah" id="badge-status-wrap-${id}"><i class="fas fa-check-circle"></i> Sudah Dipilih</span>`;
+          if (wrapJml) {
+            wrapJml.innerHTML = renderHtmlBadgeJumlahBarang(infoJml);
+          }
         } else {
           setSudahFixServer.delete(id);
           wrapBadge.outerHTML = `<span class="badge-status-pilih badge-belum" id="badge-status-wrap-${id}"><i class="fas fa-clock"></i> Belum Dipilih</span>`;
+          if (wrapJml) {
+            wrapJml.innerHTML = "";
+          }
         }
       }
 
@@ -3203,15 +3296,33 @@
           }
         });
 
-        // Filter barang berdasarkan nama pencarian DAN tombol filter status stok (ALL / KURANG / AMAN)
-        let barangTampil = listBelanjaFinalLogistik.filter((b) => {
-          let matchStatus = true;
+        // Hitung jumlah barang per kategori berdasarkan kata kunci pencarian
+        let barangMatchQuery = listBelanjaFinalLogistik.filter((b) =>
+          b.barang.toLowerCase().includes(query),
+        );
+        let jmlAll = barangMatchQuery.length;
+        let jmlKurang = barangMatchQuery.filter((b) => b.kurang > 0).length;
+        let jmlAman = barangMatchQuery.filter((b) => b.kurang === 0).length;
+
+        // Perbarui label & jumlah barang pada tombol filter Semua, Kurang, dan Aman
+        const btnAll = document.getElementById("btnStokAll");
+        const btnKurang = document.getElementById("btnStokKurang");
+        const btnAman = document.getElementById("btnStokAman");
+        if (btnAll)
+          btnAll.innerHTML = `<i class="fas fa-list"></i> Semua (${jmlAll})`;
+        if (btnKurang)
+          btnKurang.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Kurang (${jmlKurang})`;
+        if (btnAman)
+          btnAman.innerHTML = `<i class="fas fa-check-circle"></i> Aman (${jmlAman})`;
+
+        // Filter barang berdasarkan tombol filter status stok yang aktif (ALL / KURANG / AMAN)
+        let barangTampil = barangMatchQuery.filter((b) => {
           if (filterStokLogistikGlobal === "KURANG") {
-            matchStatus = b.kurang > 0;
+            return b.kurang > 0;
           } else if (filterStokLogistikGlobal === "AMAN") {
-            matchStatus = b.kurang === 0;
+            return b.kurang === 0;
           }
-          return matchStatus && b.barang.toLowerCase().includes(query);
+          return true;
         });
 
         document.getElementById("lblTotalBarangLogistik").innerText =
@@ -3224,6 +3335,7 @@
           return;
         }
 
+        let htmlBuffer = "";
         barangTampil.forEach((b, index) => {
           let strNamaEscaped = b.barang
             .replace(/'/g, "\\'")
@@ -3236,7 +3348,7 @@
             ? `<img src="${b.foto}" style="width:100%; height:100%; object-fit:cover; border-radius:6px;"/>`
             : `<i class="fas fa-image" style="font-size:1.8rem; color:#444;"></i>`;
 
-          container.innerHTML += `
+          htmlBuffer += `
 <div class="shop-item ${isAman ? "aman" : "kurang"}">
   <div onclick="let body = this.nextElementSibling; let icon = this.querySelector('.fa-chevron-down'); if(body.style.display==='none'){body.style.display='block'; icon.style.transform='rotate(180deg)';}else{body.style.display='none'; icon.style.transform='rotate(0deg)';}" 
        style="padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
@@ -3268,7 +3380,9 @@
   </div>
 </div>`;
         });
+        container.innerHTML = htmlBuffer;
       }
+      
       function kalkulasiRealtimeLogistik(
         idx,
         target,
@@ -3683,18 +3797,21 @@
         }
       }
 
-      function filterBarangCatatan() {
+     function filterBarangCatatan() {
         const q = (document.getElementById("cariBarangCatatan").value || "")
           .toLowerCase()
           .trim();
         const items = document.querySelectorAll(".item-catatan-barang");
         let totalTampil = 0;
+        let totalNominalTampil = 0;
 
         items.forEach((el) => {
           const nama = (el.getAttribute("data-nama") || "").toLowerCase();
+          const sub = parseFloat(el.getAttribute("data-subtotal")) || 0;
           if (q === "" || nama.includes(q)) {
             el.style.display = "block";
             totalTampil++;
+            totalNominalTampil += sub;
           } else {
             el.style.display = "none";
           }
@@ -3702,6 +3819,9 @@
 
         const lbl = document.getElementById("lblTotalItemCatatan");
         if (lbl) lbl.innerText = `${totalTampil} Item`;
+
+        const lblBelanja = document.getElementById("lblTotalBelanjaCatatan");
+        if (lblBelanja) lblBelanja.innerText = formatUang(totalNominalTampil);
       }
 
       async function ubahQtyStokCatatan(nama, qtyBaru) {
@@ -3781,7 +3901,7 @@
               .replace(/"/g, "&quot;");
 
             listHTML += `
-        <div class="item-catatan-barang" data-nama="${b.barang.toLowerCase()}" style="background:#1e1e1e; border-radius:8px; margin-bottom:8px; border:1px solid #333; overflow:hidden;">
+        <div class="item-catatan-barang" data-nama="${b.barang.toLowerCase()}" data-subtotal="${sub}" style="background:#1e1e1e; border-radius:8px; margin-bottom:8px; border:1px solid #333; overflow:hidden;">
           <div onclick="toggleHistoriBelanjaModal(${idx})" style="padding:8px 12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:#1e1e1e; user-select:none;">
             <div style="flex:1; padding-right:8px;">
               <div style="display:flex; align-items:center; gap:6px;">
@@ -3884,6 +4004,18 @@
         document.getElementById("catatanListContainer").innerHTML =
           listHTML ||
           `<div style="color:#666; font-size:0.78rem; text-align:center; padding:15px;">Belum ada belanja barang.</div>`;
+const elKasLainHeader = document.getElementById("lblTotalKasLainHeader");
+        if (elKasLainHeader) {
+          elKasLainHeader.innerText = formatUang(totalKasLain);
+        }
+
+        const elBelanjaCatatan = document.getElementById("lblTotalBelanjaCatatan");
+        if (elBelanjaCatatan) {
+          elBelanjaCatatan.innerText = formatUang(totalTerpakaiBarang);
+        }
+
+        document.getElementById("lblTotalItemCatatan").innerText =
+          `${itemCount} Item`;
 
         // Reset pencarian & tampilkan modal
         const searchInp = document.getElementById("cariBarangCatatan");
