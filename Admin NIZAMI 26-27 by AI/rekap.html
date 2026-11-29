@@ -825,24 +825,27 @@
             id="btnFilterAllFix"
             class="btn-filter-status active"
             onclick="setFilterStatusFix('ALL')"
+            style="padding: 8px 6px; font-size: 0.74rem; white-space: nowrap"
           >
-            <i class="fas fa-list"></i> Semua
+            <i class="fas fa-list"></i> Semua (0)
           </button>
           <button
             type="button"
             id="btnFilterSudahFix"
             class="btn-filter-status"
             onclick="setFilterStatusFix('SUDAH')"
+            style="padding: 8px 6px; font-size: 0.74rem; white-space: nowrap"
           >
-            <i class="fas fa-check-circle"></i> Sudah Dipilih
+            <i class="fas fa-check-circle"></i> Sudah Dipilih (0)
           </button>
           <button
             type="button"
             id="btnFilterBelumFix"
             class="btn-filter-status"
             onclick="setFilterStatusFix('BELUM')"
+            style="padding: 8px 6px; font-size: 0.74rem; white-space: nowrap"
           >
-            <i class="fas fa-clock"></i> Belum Dipilih
+            <i class="fas fa-clock"></i> Belum Dipilih (0)
           </button>
         </div>
 
@@ -2054,6 +2057,7 @@ let mapJumlahFixPeserta = {};
         } finally {
           document.getElementById("loading").style.display = "none";
           switchAppMode(currentAppMode);
+          updateCounterTombolStatusFix();
 
           let oldList = document.getElementById("datalist-barang");
           if (oldList) oldList.remove();
@@ -2111,13 +2115,14 @@ let mapJumlahFixPeserta = {};
         }
       }
 
-      function terapkanFilterPeserta() {
-        const keyword = document
-          .getElementById("inputCari")
-          .value.toLowerCase();
-        const filterBrgText = document
-          .getElementById("filterOrderanBarang")
-          .value.trim()
+      function getPesertaMatchBase() {
+        const keyword = (
+          document.getElementById("inputCari").value || ""
+        ).toLowerCase();
+        const filterBrgText = (
+          document.getElementById("filterOrderanBarang").value || ""
+        )
+          .trim()
           .toLowerCase();
         const operator = document.getElementById("filterOperator").value;
         const inputAngka = document.getElementById("filterAngka").value;
@@ -2134,23 +2139,7 @@ let mapJumlahFixPeserta = {};
           document.querySelectorAll(".chk-paket:checked"),
         ).map((el) => el.value);
 
-        const boxList = document.getElementById("listPeserta");
-
-        if (
-          keyword === "" &&
-          filterBrgText === "" &&
-          operator === "ALL" &&
-          arrMitra.length === 0 &&
-          arrPaket.length === 0 &&
-          filterStatusFixGlobal === "ALL"
-        ) {
-          boxList.innerHTML = `<div style="padding:30px; text-align:center; color:#555; border:1px dashed #333; border-radius:10px;">Silakan gunakan filter pencarian peserta di atas.</div>`;
-          document.getElementById("bulkCheckArea").style.display = "none";
-          return;
-        }
-
-        let totalQtyBarangFilter = 0;
-        let hasil = dataPesertaManual.filter((p) => {
+        return dataPesertaManual.filter((p) => {
           let matchKey =
             keyword === "" ||
             String(p.nama).toLowerCase().includes(keyword) ||
@@ -2158,7 +2147,6 @@ let mapJumlahFixPeserta = {};
           let matchMitra = arrMitra.length === 0 || arrMitra.includes(p.mitra);
           let matchPaket = arrPaket.length === 0 || arrPaket.includes(p.paket);
 
-          // LOGIKA SETORAN BARU (TERMASUK RENTANG MIN - MAX)
           let matchFreq = true;
           if (operator === "BETWEEN") {
             let min = isNaN(numAngka) ? 0 : numAngka;
@@ -2170,15 +2158,7 @@ let mapJumlahFixPeserta = {};
             else if (operator === "=") matchFreq = p.freq === numAngka;
           }
 
-          let matchStatusFix = true;
-          if (filterStatusFixGlobal === "SUDAH") {
-            matchStatusFix = setSudahFixServer.has(p.id);
-          } else if (filterStatusFixGlobal === "BELUM") {
-            matchStatusFix = !setSudahFixServer.has(p.id);
-          }
-
           let matchBrg = true;
-          let qtyBrgTerkait = 0;
           if (filterBrgText !== "") {
             let itemsDict = mapOrderanPeserta[p.id];
             if (!itemsDict) matchBrg = false;
@@ -2187,24 +2167,92 @@ let mapJumlahFixPeserta = {};
               for (let brgName in itemsDict) {
                 if (brgName.includes(filterBrgText)) {
                   matchBrg = true;
-                  qtyBrgTerkait += itemsDict[brgName];
+                  break;
                 }
               }
             }
           }
 
-          if (
-            matchKey &&
-            matchMitra &&
-            matchPaket &&
-            matchFreq &&
-            matchBrg &&
-            matchStatusFix
-          ) {
-            totalQtyBarangFilter += qtyBrgTerkait;
-            return true;
+          return (
+            matchKey && matchMitra && matchPaket && matchFreq && matchBrg
+          );
+        });
+      }
+
+      function updateCounterTombolStatusFix(pesertaBaseList) {
+        const list = pesertaBaseList || getPesertaMatchBase();
+        const jmlAll = list.length;
+        const jmlSudah = list.filter((p) => setSudahFixServer.has(p.id)).length;
+        const jmlBelum = jmlAll - jmlSudah;
+
+        const btnAll = document.getElementById("btnFilterAllFix");
+        const btnSudah = document.getElementById("btnFilterSudahFix");
+        const btnBelum = document.getElementById("btnFilterBelumFix");
+
+        if (btnAll)
+          btnAll.innerHTML = `<i class="fas fa-list"></i> Semua (${jmlAll})`;
+        if (btnSudah)
+          btnSudah.innerHTML = `<i class="fas fa-check-circle"></i> Sudah Dipilih (${jmlSudah})`;
+        if (btnBelum)
+          btnBelum.innerHTML = `<i class="fas fa-clock"></i> Belum Dipilih (${jmlBelum})`;
+      }
+
+      function terapkanFilterPeserta() {
+        const keyword = document
+          .getElementById("inputCari")
+          .value.toLowerCase();
+        const filterBrgText = document
+          .getElementById("filterOrderanBarang")
+          .value.trim()
+          .toLowerCase();
+        const operator = document.getElementById("filterOperator").value;
+        const arrMitra = Array.from(
+          document.querySelectorAll(".chk-mitra:checked"),
+        ).map((el) => el.value);
+        const arrPaket = Array.from(
+          document.querySelectorAll(".chk-paket:checked"),
+        ).map((el) => el.value);
+
+        const boxList = document.getElementById("listPeserta");
+        const pesertaBase = getPesertaMatchBase();
+
+        // Update angka pada tombol Semua, Sudah Dipilih, dan Belum Dipilih
+        updateCounterTombolStatusFix(pesertaBase);
+
+        if (
+          keyword === "" &&
+          filterBrgText === "" &&
+          operator === "ALL" &&
+          arrMitra.length === 0 &&
+          arrPaket.length === 0 &&
+          filterStatusFixGlobal === "ALL"
+        ) {
+          document.getElementById("infoTotalFilter").innerText = "";
+          boxList.innerHTML = `<div style="padding:30px; text-align:center; color:#555; border:1px dashed #333; border-radius:10px;">Silakan gunakan filter pencarian peserta di atas.</div>`;
+          document.getElementById("bulkCheckArea").style.display = "none";
+          return;
+        }
+
+        let totalQtyBarangFilter = 0;
+        let hasil = pesertaBase.filter((p) => {
+          let matchStatusFix = true;
+          if (filterStatusFixGlobal === "SUDAH") {
+            matchStatusFix = setSudahFixServer.has(p.id);
+          } else if (filterStatusFixGlobal === "BELUM") {
+            matchStatusFix = !setSudahFixServer.has(p.id);
           }
-          return false;
+
+          if (!matchStatusFix) return false;
+
+          if (filterBrgText !== "") {
+            let itemsDict = mapOrderanPeserta[p.id] || {};
+            for (let brgName in itemsDict) {
+              if (brgName.includes(filterBrgText)) {
+                totalQtyBarangFilter += itemsDict[brgName];
+              }
+            }
+          }
+          return true;
         });
 
         currentFilteredPeserta = hasil;
@@ -2224,7 +2272,6 @@ let mapJumlahFixPeserta = {};
           bulkArea.style.display = "none";
         }
 
-       // OPTIMASI PERFORMA: Gabungkan HTML lebih dulu, baru masukkan ke DOM sekaligus
         if (hasil.length > 0) {
           let htmlBuffer = "";
           hasil.slice(0, 50).forEach((p) => {
@@ -2269,11 +2316,12 @@ let mapJumlahFixPeserta = {};
         </div>
       </div>`;
           });
-          boxList.innerHTML = htmlBuffer; // Hanya 1x Render DOM
+          boxList.innerHTML = htmlBuffer;
         } else {
           boxList.innerHTML = `<div style="padding:20px; text-align:center; color:#ff4d4d; font-size:0.85rem;">Peserta tidak ditemukan dari kriteria tersebut.</div>`;
         }
       }
+
       async function toggleDropdownPesanan(id, pNama, pPaket) {
         const dropdown = document.getElementById(`dropdown-${id}`);
         const icon = document.getElementById(`icon-${id}`);
@@ -2475,6 +2523,7 @@ let mapJumlahFixPeserta = {};
             wrapJml.innerHTML = "";
           }
         }
+        updateCounterTombolStatusFix();
       }
 
       function hitungTotalPeserta(id) {
