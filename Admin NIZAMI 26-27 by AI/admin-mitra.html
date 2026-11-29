@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Manajemen Mitra</title>
+    <title>Manajemen Mitra - Paket Nizami</title>
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link
@@ -22,6 +22,7 @@
         --danger: #ff6b81;
         --success: #4ade80;
         --warning: #ff9f43;
+        --info: #48dbfb;
       }
       body {
         background: var(--bg);
@@ -29,14 +30,14 @@
         font-family: "Inter", sans-serif;
         margin: 0;
         padding: 0;
-        padding-bottom: 90px;
+        padding-bottom: 95px;
       }
 
       /* HEADER & SEARCH */
       .top-nav {
         background: rgba(18, 18, 18, 0.95);
         backdrop-filter: blur(10px);
-        padding: 15px 20px;
+        padding: 15px 16px;
         position: sticky;
         top: 0;
         z-index: 50;
@@ -45,42 +46,133 @@
       .header-content {
         display: flex;
         align-items: center;
-        gap: 15px;
-        margin-bottom: 15px;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
       }
       .back-btn {
-        background: #333;
+        background: #2a2a2a;
         color: white;
-        width: 40px;
-        height: 40px;
+        width: 38px;
+        height: 38px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
         text-decoration: none;
-        border: none;
+        border: 1px solid #3a3a3a;
         cursor: pointer;
         flex-shrink: 0;
       }
       .page-title {
         margin: 0;
         font-size: 1.1rem;
-        font-weight: 600;
+        font-weight: 700;
+      }
+      .refresh-btn {
+        background: #222;
+        color: var(--primary);
+        border: 1px solid #333;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .search-input {
         width: 100%;
-        padding: 12px 20px;
+        padding: 11px 15px;
         background: #222;
         border: 1px solid #444;
         color: white;
-        border-radius: 12px;
+        border-radius: 10px;
         outline: none;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
         box-sizing: border-box;
+        margin-bottom: 10px;
       }
       .search-input:focus {
         border-color: var(--primary);
+      }
+
+      /* FILTER & SORT BAR UTAMA */
+      .main-controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .status-pills {
+        display: flex;
+        background: #1a1a1a;
+        padding: 3px;
+        border-radius: 8px;
+        border: 1px solid #333;
+        flex: 1.4;
+      }
+      .pill-btn {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #888;
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 6px 4px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+        white-space: nowrap;
+      }
+      .pill-btn.active {
+        background: var(--primary);
+        color: #000;
+      }
+      .sort-select {
+        flex: 1;
+        background: #222;
+        border: 1px solid #444;
+        color: #fff;
+        padding: 7px 8px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        outline: none;
+        min-width: 0;
+      }
+
+      /* GLOBAL SUMMARY BAR */
+      .global-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 15px 15px 0 15px;
+      }
+      .gs-card {
+        background: linear-gradient(145deg, #1d1d1d, #161616);
+        border: 1px solid #2e2e2e;
+        border-radius: 12px;
+        padding: 10px 8px;
+        text-align: center;
+      }
+      .gs-label {
+        font-size: 0.62rem;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: block;
+        margin-bottom: 4px;
+      }
+      .gs-val {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #fff;
+        display: block;
       }
 
       /* ANALYTICS CARDS */
@@ -93,46 +185,57 @@
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: 16px;
-        padding: 20px;
-        overflow: hidden;
+        padding: 18px;
+        overflow: visible;
         position: relative;
+        transition: opacity 0.2s;
       }
       .mitra-card.non-aktif {
-        opacity: 0.6;
-        filter: grayscale(0.8);
+        opacity: 0.65;
+        border-color: #2a2a2a;
+      }
+      .mitra-card.loading-state {
+        pointer-events: none;
+        opacity: 0.45;
       }
 
       .m-header {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
+        gap: 10px;
         margin-bottom: 15px;
         border-bottom: 1px dashed #333;
-        padding-bottom: 15px;
-        padding-right: 30px;
+        padding-bottom: 14px;
+        padding-right: 28px;
+      }
+      .m-info {
+        min-width: 0;
+        flex: 1;
       }
       .m-info h3 {
         margin: 0 0 5px 0;
-        font-size: 1.15rem;
+        font-size: 1.05rem;
         color: #fff;
         display: flex;
         align-items: center;
-        gap: 8px;
+        flex-wrap: wrap;
+        gap: 6px;
       }
       .m-info p {
         margin: 0;
-        font-size: 0.8rem;
-        color: #888;
+        font-size: 0.78rem;
+        color: #999;
+        word-break: break-word;
       }
 
       .badge-status {
         display: inline-block;
-        padding: 2px 8px;
+        padding: 2px 7px;
         border-radius: 6px;
-        font-size: 0.65rem;
-        font-weight: bold;
+        font-size: 0.6rem;
+        font-weight: 700;
         text-transform: uppercase;
-        margin-left: 5px;
       }
       .badge-aktif {
         background: rgba(74, 222, 128, 0.15);
@@ -148,16 +251,16 @@
       /* ACTION MENU DROPDOWN */
       .action-menu-container {
         position: absolute;
-        top: 15px;
-        right: 15px;
+        top: 14px;
+        right: 12px;
       }
       .menu-btn {
         background: transparent;
         border: none;
         color: #aaa;
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         cursor: pointer;
-        padding: 5px 10px;
+        padding: 6px 10px;
         border-radius: 8px;
         transition: 0.2s;
       }
@@ -169,27 +272,31 @@
         display: none;
         position: absolute;
         right: 0;
-        top: 35px;
-        background: #222;
+        top: 36px;
+        background: #252525;
         border: 1px solid #444;
         border-radius: 10px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
         z-index: 80;
-        min-width: 160px;
+        min-width: 195px;
         overflow: hidden;
       }
       .dropdown-menu.show {
         display: block;
       }
       .dropdown-item {
-        padding: 10px 15px;
-        font-size: 0.85rem;
-        color: #ddd;
+        padding: 11px 14px;
+        font-size: 0.82rem;
+        color: #e0e0e0;
         display: flex;
         align-items: center;
         gap: 10px;
         cursor: pointer;
-        transition: 0.2s;
+        border-bottom: 1px solid #303030;
+        transition: 0.15s;
+      }
+      .dropdown-item:last-child {
+        border-bottom: none;
       }
       .dropdown-item:hover {
         background: #333;
@@ -198,61 +305,57 @@
       .dropdown-item.text-danger {
         color: var(--danger);
       }
-      .dropdown-item.text-danger:hover {
-        background: rgba(255, 107, 129, 0.15);
-      }
 
       /* FEE BOX INTERAKTIF */
       .m-fee-box {
         text-align: right;
+        flex-shrink: 0;
       }
       .m-fee-box.clickable {
         cursor: pointer;
-        transition: transform 0.2s, background 0.2s;
-        padding: 6px 10px;
+        transition: transform 0.15s, background 0.2s;
+        padding: 6px 9px;
         border-radius: 8px;
-        border: 1px dashed rgba(76, 175, 80, 0.4);
-        background: rgba(76, 175, 80, 0.05);
+        border: 1px dashed rgba(74, 222, 128, 0.45);
+        background: rgba(74, 222, 128, 0.06);
       }
       .m-fee-box.clickable:hover {
-        background: rgba(76, 175, 80, 0.15);
-        transform: scale(1.02);
-      }
-      .m-fee-box.clickable:active {
-        transform: scale(0.98);
+        background: rgba(74, 222, 128, 0.15);
       }
       .m-fee-label {
-        font-size: 0.7rem;
+        font-size: 0.62rem;
         color: #aaa;
         text-transform: uppercase;
-        letter-spacing: 1px;
+        letter-spacing: 0.5px;
+        display: block;
       }
       .m-fee-val {
-        font-size: 1.2rem;
+        font-size: 1.05rem;
         font-weight: 800;
-        color: #4caf50;
+        color: var(--success);
+        display: block;
       }
       .m-fee-unit {
-        font-size: 0.75rem;
-        color: #666;
+        font-size: 0.7rem;
+        color: #888;
         display: block;
-        margin-top: 3px;
+        margin-top: 2px;
       }
 
       /* STATS GRID (5 KOLOM) */
       .stats-grid {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 8px;
+        gap: 6px;
       }
       .stat-box {
-        background: #111;
+        background: #121212;
         border: 1px solid #2a2a2a;
         border-radius: 10px;
-        padding: 10px 4px;
+        padding: 9px 3px;
         text-align: center;
         cursor: pointer;
-        transition: 0.2s;
+        transition: 0.15s;
         position: relative;
       }
       .stat-box:active {
@@ -260,51 +363,61 @@
         background: #222;
         border-color: var(--primary);
       }
-      .stat-box::after {
-        content: "\f0a9";
-        font-family: "Font Awesome 6 Free";
-        font-weight: 900;
-        position: absolute;
-        top: 4px;
-        right: 4px;
-        font-size: 0.5rem;
-        color: #444;
-      }
-
       .sb-val {
-        font-size: 1.2rem;
-        font-weight: bold;
+        font-size: 1.1rem;
+        font-weight: 700;
         display: block;
         line-height: 1.2;
       }
       .sb-label {
-        font-size: 0.6rem;
+        font-size: 0.58rem;
         color: #888;
         text-transform: uppercase;
+        display: block;
+        margin-top: 2px;
       }
 
-      .c-total { color: #48dbfb; }
-      .c-lunas-b { color: #4ade80; }
-      .c-belum { color: #ff6b81; }
+      .c-total { color: var(--info); }
+      .c-lunas-b { color: var(--success); }
+      .c-belum { color: var(--danger); }
       .c-lunas-t { color: var(--primary); }
       .c-checkout { color: var(--warning); }
 
       .m-actions {
         display: flex;
-        gap: 10px;
-        margin-top: 15px;
+        gap: 8px;
+        margin-top: 14px;
       }
       .btn-wa {
-        flex: 1;
-        background: rgba(37, 211, 102, 0.1);
+        flex: 1.4;
+        background: rgba(37, 211, 102, 0.12);
         color: #25d366;
-        border: 1px solid rgba(37, 211, 102, 0.3);
-        padding: 10px;
+        border: 1px solid rgba(37, 211, 102, 0.35);
+        padding: 9px 10px;
         border-radius: 8px;
         text-align: center;
         text-decoration: none;
-        font-weight: bold;
-        font-size: 0.85rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-link-copy {
+        flex: 1;
+        background: rgba(255, 215, 0, 0.08);
+        color: var(--primary);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        padding: 9px 10px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.78rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
       }
 
       .fab-add {
@@ -313,25 +426,25 @@
         right: 20px;
         background: var(--primary);
         color: #000;
-        width: 55px;
-        height: 55px;
+        width: 56px;
+        height: 56px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
-        box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        font-size: 1.4rem;
+        box-shadow: 0 5px 20px rgba(255, 215, 0, 0.35);
         cursor: pointer;
         z-index: 90;
         border: none;
       }
 
-      /* MODAL TAMBAH/EDIT MITRA & RESULT */
+      /* MODALS */
       .modal {
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.9);
+        background: rgba(0, 0, 0, 0.88);
         z-index: 100;
         align-items: center;
         justify-content: center;
@@ -342,69 +455,90 @@
         background: var(--surface);
         width: 100%;
         max-width: 420px;
-        padding: 25px;
+        padding: 22px;
         border-radius: 16px;
         border: 1px solid var(--border);
-        animation: slideUp 0.3s ease;
+        animation: slideUp 0.25s ease;
         max-height: 90vh;
         overflow-y: auto;
       }
       .form-label {
         font-size: 0.8rem;
-        color: #aaa;
+        color: #bbb;
         margin-bottom: 5px;
         display: block;
       }
       .form-input {
         width: 100%;
-        padding: 12px;
+        padding: 11px 12px;
         background: #111;
         border: 1px solid #444;
         color: white;
         border-radius: 10px;
         box-sizing: border-box;
         outline: none;
-        margin-bottom: 15px;
+        margin-bottom: 14px;
         font-size: 0.95rem;
+      }
+      .form-input:focus {
+        border-color: var(--primary);
       }
       .btn-full {
         width: 100%;
-        padding: 14px;
+        padding: 13px;
         background: var(--primary);
         color: #000;
         border: none;
         border-radius: 10px;
-        font-weight: bold;
+        font-weight: 700;
         cursor: pointer;
-        font-size: 1rem;
+        font-size: 0.95rem;
       }
 
-      /* MODAL LIST DETAIL PESERTA & RESPONSIF FILTER BAR */
+      /* MODAL LIST DETAIL PESERTA */
       #modalListPeserta {
         z-index: 200;
       }
       .list-card {
         background: var(--surface);
         width: 100%;
-        max-width: 450px;
+        max-width: 460px;
         border-radius: 16px;
         border: 1px solid var(--border);
         display: flex;
         flex-direction: column;
-        max-height: 85vh;
-        animation: slideUp 0.3s ease;
+        max-height: 86vh;
+        animation: slideUp 0.25s ease;
         overflow: hidden;
       }
       .list-header {
-        padding: 15px 20px;
+        padding: 14px 16px;
         border-bottom: 1px solid #333;
         display: flex;
         justify-content: space-between;
         align-items: center;
         background: #1a1a1a;
+        gap: 10px;
+      }
+      .list-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn-copy-report {
+        background: rgba(74, 222, 128, 0.15);
+        color: var(--success);
+        border: 1px solid rgba(74, 222, 128, 0.35);
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 5px;
       }
 
-      /* PERBAIKAN CSS KONTROL FILTER POPUP AGAR TIDAK KELUAR LAYAR (RESPONSIF) */
       .popup-filter-bar {
         padding: 10px 12px;
         background: #161616;
@@ -419,9 +553,9 @@
         gap: 6px;
         width: 100%;
         box-sizing: border-box;
-        flex-wrap: wrap; /* Izinkan elemen turun jika layar terlalu sempit */
+        flex-wrap: wrap;
       }
-      .filter-row input, 
+      .filter-row input,
       .filter-row select {
         background: #222;
         border: 1px solid #444;
@@ -431,55 +565,92 @@
         font-size: 0.75rem;
         outline: none;
         box-sizing: border-box;
-        min-width: 0; /* Anti-overflow flexbox */
-        flex: 1 1 30%; /* Fleksibel menutupi ruang */
+        min-width: 0;
+        flex: 1 1 30%;
       }
-      .filter-row input:focus, 
+      .filter-row input:focus,
       .filter-row select:focus {
         border-color: var(--primary);
       }
 
-      .list-body {
-        padding: 15px;
-        overflow-y: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .p-detail-item {
-        background: #111;
-        border: 1px solid #2a2a2a;
-        border-radius: 10px;
-        padding: 12px 15px;
+      .popup-meta-bar {
+        padding: 7px 14px;
+        background: #141414;
+        border-bottom: 1px solid #252525;
+        font-size: 0.74rem;
+        color: #999;
         display: flex;
         justify-content: space-between;
         align-items: center;
       }
+
+      .list-body {
+        padding: 12px 14px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .p-detail-item {
+        background: #121212;
+        border: 1px solid #2a2a2a;
+        border-radius: 10px;
+        padding: 11px 13px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
       .p-name {
-        font-weight: bold;
+        font-weight: 700;
         color: #fff;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
         margin-bottom: 3px;
       }
       .p-paket {
         color: #888;
-        font-size: 0.75rem;
+        font-size: 0.74rem;
       }
       .p-setoran {
         background: rgba(255, 215, 0, 0.1);
         color: var(--primary);
-        padding: 4px 10px;
+        padding: 4px 9px;
         border-radius: 6px;
-        font-size: 0.8rem;
-        font-weight: bold;
-        border: 1px solid rgba(255, 215, 0, 0.2);
+        font-size: 0.78rem;
+        font-weight: 700;
+        border: 1px solid rgba(255, 215, 0, 0.25);
         white-space: nowrap;
+      }
+
+      /* TOAST NOTIFICATION */
+      .toast-notif {
+        position: fixed;
+        bottom: 85px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: #252525;
+        color: #fff;
+        border: 1px solid var(--primary);
+        padding: 10px 18px;
+        border-radius: 30px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        z-index: 999;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+      }
+      .toast-notif.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
       }
 
       @keyframes slideUp {
         from {
-          transform: translateY(50px);
+          transform: translateY(35px);
           opacity: 0;
         }
         to {
@@ -492,20 +663,63 @@
   <body>
     <div class="top-nav">
       <div class="header-content">
-        <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
-        <h2 class="page-title">Manajemen Mitra</h2>
+        <div class="header-left">
+          <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+          <h2 class="page-title">Manajemen Mitra</h2>
+        </div>
+        <button class="refresh-btn" onclick="load()" title="Muat ulang data">
+          <i class="fas fa-sync-alt" id="refreshIcon"></i>
+        </button>
       </div>
+
       <input
         type="text"
         id="searchInput"
         class="search-input"
-        placeholder="🔍 Cari nama mitra atau alamat..."
-        onkeyup="filterMitra(this.value)"
+        placeholder="🔍 Cari nama mitra, ID (MTR-...), HP, atau alamat..."
+        oninput="applyMainFilters()"
       />
+
+      <div class="main-controls">
+        <div class="status-pills">
+          <button class="pill-btn active" data-status="ALL" onclick="setStatusFilter('ALL', this)">
+            Semua (<span id="cntAll">0</span>)
+          </button>
+          <button class="pill-btn" data-status="AKTIF" onclick="setStatusFilter('AKTIF', this)">
+            Aktif (<span id="cntAktif">0</span>)
+          </button>
+          <button class="pill-btn" data-status="NONAKTIF" onclick="setStatusFilter('NONAKTIF', this)">
+            Non-Aktif (<span id="cntNonAktif">0</span>)
+          </button>
+        </div>
+
+        <select id="mainSortSelect" class="sort-select" onchange="applyMainFilters()">
+          <option value="default">Urutan Asli</option>
+          <option value="fee_desc">Fee Terbesar ↓</option>
+          <option value="peserta_desc">Peserta Terbanyak ↓</option>
+          <option value="nama_asc">Nama A - Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RINGKASAN GLOBAL -->
+    <div class="global-summary">
+      <div class="gs-card">
+        <span class="gs-label">Mitra Aktif</span>
+        <span class="gs-val" style="color: var(--primary)" id="gsMitraAktif">-</span>
+      </div>
+      <div class="gs-card">
+        <span class="gs-label">Total Peserta</span>
+        <span class="gs-val" style="color: var(--info)" id="gsTotalPeserta">-</span>
+      </div>
+      <div class="gs-card">
+        <span class="gs-label">Total Kewajiban Fee</span>
+        <span class="gs-val" style="color: var(--success)" id="gsTotalFee">-</span>
+      </div>
     </div>
 
     <div id="listArea">
-      <div style="text-align: center; padding: 50px; color: #555">
+      <div style="text-align: center; padding: 50px; color: #666">
         <i
           class="fas fa-spinner fa-spin fa-2x"
           style="color: var(--primary); margin-bottom: 15px"
@@ -514,7 +728,7 @@
       </div>
     </div>
 
-    <button class="fab-add" onclick="openFormModal()">
+    <button class="fab-add" onclick="openFormModal()" title="Tambah Mitra Baru">
       <i class="fas fa-user-plus"></i>
     </button>
 
@@ -538,8 +752,8 @@
           style="
             background: linear-gradient(135deg, #075e54, #128c7e);
             border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 20px;
+            padding: 14px;
+            margin-bottom: 18px;
             border: 1px solid #25d366;
           "
         >
@@ -547,7 +761,7 @@
             style="
               color: #fff;
               font-weight: bold;
-              margin-bottom: 5px;
+              margin-bottom: 6px;
               font-size: 0.85rem;
             "
           >
@@ -557,28 +771,29 @@
             id="waMitraRaw"
             style="
               width: 100%;
-              height: 60px;
+              height: 62px;
               border-radius: 8px;
               border: none;
-              padding: 10px;
-              font-size: 0.85rem;
+              padding: 9px;
+              font-size: 0.82rem;
               box-sizing: border-box;
               resize: vertical;
               font-family: monospace;
               color: #000;
             "
-            placeholder="Paste biodata calon mitra..."
+            placeholder="Paste biodata calon mitra (Nama:, WA:, Alamat:, Fee:)..."
           ></textarea>
           <button
+            type="button"
             onclick="parseWAMitra()"
             style="
               background: #25d366;
               color: #fff;
               border: none;
-              padding: 10px;
+              padding: 9px;
               border-radius: 6px;
               font-weight: bold;
-              margin-top: 10px;
+              margin-top: 8px;
               width: 100%;
               cursor: pointer;
             "
@@ -589,7 +804,7 @@
 
         <input type="hidden" id="mId" />
 
-        <label class="form-label">Nama Lengkap</label>
+        <label class="form-label">Nama Lengkap *</label>
         <input
           type="text"
           id="mNama"
@@ -599,10 +814,12 @@
 
         <label class="form-label">Nomor WhatsApp</label>
         <input
-          type="number"
+          type="tel"
+          inputmode="numeric"
           id="mHP"
           class="form-input"
-          placeholder="Contoh: 0812345..."
+          placeholder="Contoh: 08123456789"
+          oninput="this.value = this.value.replace(/[^0-9]/g, '')"
         />
 
         <label class="form-label">Alamat / Wilayah</label>
@@ -615,11 +832,13 @@
 
         <label class="form-label">Komisi / Fee per Peserta (Rp)</label>
         <input
-          type="number"
+          type="text"
+          inputmode="numeric"
           id="mFee"
           class="form-input"
           placeholder="0"
           style="color: var(--primary); font-weight: bold"
+          oninput="formatInputRibuan(this)"
         />
 
         <button onclick="simpanMitra()" class="btn-full" id="btnSimpan">
@@ -635,21 +854,22 @@
       </div>
     </div>
 
+    <!-- MODAL RESULT MITRA BARU -->
     <div id="modalResultMitra" class="modal">
       <div class="modal-card" style="text-align: center">
-        <h3 style="margin-top: 0; color: #4ade80; font-size: 1.5rem">
+        <h3 style="margin-top: 0; color: #4ade80; font-size: 1.4rem">
           <i class="fas fa-check-circle fa-2x"></i><br /><br />Mitra Disetujui!
         </h3>
-        <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 20px">
+        <p style="color: #aaa; font-size: 0.88rem; margin-bottom: 16px">
           Mitra baru telah ditambahkan ke database dengan ID Resmi:
         </p>
         <div
           style="
             background: #111;
             border: 1px dashed var(--primary);
-            padding: 15px;
+            padding: 14px;
             border-radius: 12px;
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: bold;
             color: var(--primary);
             letter-spacing: 2px;
@@ -659,25 +879,25 @@
           MTR-XXX
         </div>
 
-        <div id="waMitraAction" style="margin-top: 25px"></div>
+        <div id="waMitraAction" style="margin-top: 20px"></div>
 
         <button
           onclick="document.getElementById('modalResultMitra').style.display = 'none'"
           class="btn-full"
-          style="background: #333; color: #fff; margin-top: 15px"
+          style="background: #333; color: #fff; margin-top: 12px"
         >
           Selesai & Tutup
         </button>
       </div>
     </div>
 
-    <!-- MODAL LIST DETAIL PESERTA DENGAN BAR FILTER RESPONSIF -->
+    <!-- MODAL LIST DETAIL PESERTA & RINCIAN FEE -->
     <div id="modalListPeserta" class="modal">
       <div class="list-card">
         <div class="list-header">
-          <div id="modalListTitle">
+          <div id="modalListTitle" style="min-width: 0">
             <h3
-              style="margin: 0; color: var(--primary); font-size: 1.05rem"
+              style="margin: 0; color: var(--primary); font-size: 1rem"
               id="ml-title"
             >
               Daftar Peserta
@@ -686,29 +906,41 @@
               >Mitra</small
             >
           </div>
-          <i
-            class="fas fa-times"
-            onclick="closeListModal()"
-            style="
-              color: #aaa;
-              cursor: pointer;
-              font-size: 1.3rem;
-              padding: 5px;
-            "
-          ></i>
+          <div class="list-header-actions">
+            <button
+              class="btn-copy-report"
+              onclick="copyPopupReport()"
+              title="Salin daftar untuk dikirim ke WA"
+            >
+              <i class="fas fa-copy"></i> Salin Teks
+            </button>
+            <i
+              class="fas fa-times"
+              onclick="closeListModal()"
+              style="
+                color: #aaa;
+                cursor: pointer;
+                font-size: 1.3rem;
+                padding: 4px 6px;
+              "
+            ></i>
+          </div>
         </div>
 
-        <!-- BAR KONTROL FILTER POPUP (RESPONSIF AUTO-WRAP) -->
         <div class="popup-filter-bar" id="popupFilterBar">
           <div class="filter-row">
             <input
               type="text"
               id="pfSearch"
               placeholder="🔍 Cari nama peserta..."
-              onkeyup="applyPopupFilters()"
-              style="flex: 1.5 1 120px;"
+              oninput="applyPopupFilters()"
+              style="flex: 1.5 1 120px"
             />
-            <select id="pfSort" onchange="applyPopupFilters()" style="flex: 1 1 100px;">
+            <select
+              id="pfSort"
+              onchange="applyPopupFilters()"
+              style="flex: 1 1 100px"
+            >
               <option value="default">Urutan Asli</option>
               <option value="desc">Setoran Terbanyak ↓</option>
               <option value="asc">Setoran Tersedikit ↑</option>
@@ -720,29 +952,45 @@
               id="pfMin"
               placeholder="Min (x)"
               oninput="applyPopupFilters()"
-              style="flex: 1 1 60px;"
+              style="flex: 1 1 60px"
             />
             <input
               type="number"
               id="pfMax"
               placeholder="Max (x)"
               oninput="applyPopupFilters()"
-              style="flex: 1 1 60px;"
+              style="flex: 1 1 60px"
             />
-            <select id="pfPaket" onchange="applyPopupFilters()" style="flex: 1.5 1 110px;">
+            <select
+              id="pfPaket"
+              onchange="applyPopupFilters()"
+              style="flex: 1.5 1 110px"
+            >
               <option value="ALL">Semua Paket</option>
             </select>
           </div>
+        </div>
+
+        <div class="popup-meta-bar" id="popupMetaBar">
+          <span id="popupMetaLeft">Menampilkan 0 data</span>
+          <span id="popupMetaRight" style="color: var(--primary); font-weight: 600"></span>
         </div>
 
         <div class="list-body" id="modalListBody"></div>
       </div>
     </div>
 
+    <div id="toastNotif" class="toast-notif">Tersalin!</div>
+
     <script src="script.js"></script>
     <script>
+      const BASE_MITRA_URL = "https://nizami-26-27-fix.vercel.app/mitra.html";
       let allMitra = [];
+      let currentStatusFilter = "ALL";
       let currentPopupRawList = [];
+      let currentPopupFilteredList = [];
+      let currentPopupMitra = null;
+      let currentPopupTitle = "";
       let isFeeModalActive = false;
 
       document.addEventListener("click", function (e) {
@@ -753,17 +1001,168 @@
         }
       });
 
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toastNotif");
+        toast.innerText = msg;
+        toast.classList.add("show");
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2400);
+      }
+
+      function formatInputRibuan(el) {
+        let raw = el.value.replace(/\D/g, "");
+        if (!raw) {
+          el.value = "";
+          return;
+        }
+        el.value = parseInt(raw, 10).toLocaleString("id-ID");
+      }
+
+      function parseRibuan(val) {
+        if (!val) return 0;
+        const clean = String(val).replace(/\D/g, "");
+        return clean ? parseInt(clean, 10) : 0;
+      }
+
+      function isMitraAktif(m) {
+        return (
+          m.status === undefined ||
+          m.status === true ||
+          String(m.status).toLowerCase() === "aktif"
+        );
+      }
+
+      function buildMitraLink(id) {
+        return `${BASE_MITRA_URL}?id=${encodeURIComponent(id)}`;
+      }
+
+      function buildMitraAccessMessage(nama, id) {
+        const link = buildMitraLink(id);
+        return (
+          `Halo *${nama}*,\n\n` +
+          `Berikut adalah akses resmi Anda sebagai *Mitra/Agen Tabungan NIZAMI 2026-2027*:\n\n` +
+          `ID Mitra: *${id}*\n` +
+          `Link Dashboard:\n` +
+          `👉 ${link}\n\n` +
+          `_(Mohon simpan dan jangan bagikan tautan ini ke orang lain)_\n\n` +
+          `Mari semangat menabung bersama! 💸`
+        );
+      }
+
+      function copyMitraLink(mitraId) {
+        document.querySelectorAll(".dropdown-menu").forEach((el) => el.classList.remove("show"));
+        const link = buildMitraLink(mitraId);
+        navigator.clipboard
+          .writeText(link)
+          .then(() => showToast(`Link dashboard ${mitraId} disalin!`))
+          .catch(() => prompt("Salin link dashboard mitra:", link));
+      }
+
+      function sendMitraAccessWA(mitraId) {
+        document.querySelectorAll(".dropdown-menu").forEach((el) => el.classList.remove("show"));
+        const m = allMitra.find((item) => item.id === mitraId);
+        if (!m) return;
+
+        let hpClean = String(m.hp || "").replace(/\D/g, "");
+        if (hpClean.startsWith("0")) hpClean = "62" + hpClean.substring(1);
+
+        const text = buildMitraAccessMessage(m.nama, m.id);
+        const waUrl = hpClean
+          ? `https://wa.me/${hpClean}?text=${encodeURIComponent(text)}`
+          : `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+        window.open(waUrl, "_blank");
+      }
+
       async function load() {
         const container = document.getElementById("listArea");
+        const refreshIcon = document.getElementById("refreshIcon");
+        if (refreshIcon) refreshIcon.classList.add("fa-spin");
+
         const data = await fetchData("getMitra");
+        if (refreshIcon) refreshIcon.classList.remove("fa-spin");
 
         if (Array.isArray(data)) {
           allMitra = data;
-          renderList(allMitra);
+          updateGlobalSummary();
+          applyMainFilters();
         } else {
           container.innerHTML =
-            '<div style="text-align:center; padding:20px; color:#ff6b6b;">Gagal memuat data analitik.</div>';
+            '<div style="text-align:center; padding:25px; color:#ff6b6b;">Gagal memuat data analitik mitra.</div>';
         }
+      }
+
+      function updateGlobalSummary() {
+        let aktifCount = 0;
+        let nonAktifCount = 0;
+        let totalPeserta = 0;
+        let totalFeeAll = 0;
+
+        allMitra.forEach((m) => {
+          const aktif = isMitraAktif(m);
+          if (aktif) aktifCount++;
+          else nonAktifCount++;
+
+          totalPeserta += Number(m.stats?.count?.total || 0);
+          totalFeeAll += Number(m.total_fee || 0);
+        });
+
+        document.getElementById("cntAll").innerText = allMitra.length;
+        document.getElementById("cntAktif").innerText = aktifCount;
+        document.getElementById("cntNonAktif").innerText = nonAktifCount;
+
+        document.getElementById("gsMitraAktif").innerText = `${aktifCount} / ${allMitra.length}`;
+        document.getElementById("gsTotalPeserta").innerText = totalPeserta.toLocaleString("id-ID");
+        document.getElementById("gsTotalFee").innerText = formatRupiah(totalFeeAll);
+      }
+
+      function setStatusFilter(status, btnEl) {
+        currentStatusFilter = status;
+        document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+        if (btnEl) btnEl.classList.add("active");
+        applyMainFilters();
+      }
+
+      function applyMainFilters() {
+        const query = document.getElementById("searchInput").value.toLowerCase().trim();
+        const sortBy = document.getElementById("mainSortSelect").value;
+
+        let filtered = allMitra.filter((m) => {
+          const aktif = isMitraAktif(m);
+          if (currentStatusFilter === "AKTIF" && !aktif) return false;
+          if (currentStatusFilter === "NONAKTIF" && aktif) return false;
+
+          if (!query) return true;
+          const matchNama = (m.nama || "").toLowerCase().includes(query);
+          const matchAlamat = (m.alamat || "").toLowerCase().includes(query);
+          const matchId = (m.id || "").toLowerCase().includes(query);
+          const matchHp = String(m.hp || "").toLowerCase().includes(query);
+          return matchNama || matchAlamat || matchId || matchHp;
+        });
+
+        if (sortBy === "fee_desc") {
+          filtered.sort((a, b) => (b.total_fee || 0) - (a.total_fee || 0));
+        } else if (sortBy === "peserta_desc") {
+          filtered.sort(
+            (a, b) => (b.stats?.count?.total || 0) - (a.stats?.count?.total || 0)
+          );
+        } else if (sortBy === "nama_asc") {
+          filtered.sort((a, b) => (a.nama || "").localeCompare(b.nama || ""));
+        }
+
+        renderList(filtered);
       }
 
       function renderList(items) {
@@ -772,7 +1171,7 @@
 
         if (items.length === 0) {
           container.innerHTML =
-            '<div style="text-align:center; padding:30px; color:#555;">Belum ada mitra terdaftar.</div>';
+            '<div style="text-align:center; padding:35px; color:#666;">Tidak ada mitra yang sesuai dengan filter.</div>';
           return;
         }
 
@@ -780,79 +1179,95 @@
           let hpClean = String(m.hp || "").replace(/\D/g, "");
           if (hpClean.startsWith("0")) hpClean = "62" + hpClean.substring(1);
           const waLink = hpClean ? `https://wa.me/${hpClean}` : "#";
-          
-          const isAktif = m.status === undefined || m.status === true || m.status === "Aktif";
+          const isAktif = isMitraAktif(m);
+          const safeId = escapeHtml(m.id);
+          const safeNama = escapeHtml(m.nama);
+          const safeAlamat = escapeHtml(m.alamat || "Tidak ada alamat");
+          const safeHp = escapeHtml(m.hp && m.hp !== "-" ? m.hp : "Belum ada no. HP");
 
           container.innerHTML += `
-                <div class="mitra-card ${isAktif ? '' : 'non-aktif'}" id="card-${m.id}">
-                    <div class="action-menu-container">
-                        <button class="menu-btn" onclick="toggleDropdown(event, '${m.id}')">
-                            <i class="fas fa-ellipsis-v"></i>
-                        </button>
-                        <div class="dropdown-menu" id="dropdown-${m.id}">
-                            <div class="dropdown-item" onclick="openFormModal('${m.id}')">
-                                <i class="fas fa-edit" style="color:var(--primary);"></i> Edit Data
-                            </div>
-                            <div class="dropdown-item ${isAktif ? 'text-danger' : ''}" onclick="toggleStatusMitra('${m.id}', ${isAktif})">
-                                <i class="fas ${isAktif ? 'fa-user-slash' : 'fa-user-check'}" style="color:${isAktif ? 'var(--danger)' : 'var(--success)'};"></i> 
-                                ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
-                            </div>
-                        </div>
-                    </div>
+            <div class="mitra-card ${isAktif ? "" : "non-aktif"}" id="card-${safeId}">
+              <div class="action-menu-container">
+                <button class="menu-btn" onclick="toggleDropdown(event, '${safeId}')">
+                  <i class="fas fa-ellipsis-v"></i>
+                </button>
+                <div class="dropdown-menu" id="dropdown-${safeId}">
+                  <div class="dropdown-item" onclick="openFormModal('${safeId}')">
+                    <i class="fas fa-edit" style="color:var(--primary); width:16px;"></i> Edit Data
+                  </div>
+                  <div class="dropdown-item" onclick="copyMitraLink('${safeId}')">
+                    <i class="fas fa-link" style="color:var(--info); width:16px;"></i> Salin Link Dashboard
+                  </div>
+                  <div class="dropdown-item" onclick="sendMitraAccessWA('${safeId}')">
+                    <i class="fab fa-whatsapp" style="color:#25d366; width:16px;"></i> Kirim Link ke WA
+                  </div>
+                  <div class="dropdown-item ${isAktif ? "text-danger" : ""}" onclick="toggleStatusMitra('${safeId}', ${isAktif})">
+                    <i class="fas ${isAktif ? "fa-user-slash" : "fa-user-check"}" style="color:${isAktif ? "var(--danger)" : "var(--success)"}; width:16px;"></i>
+                    ${isAktif ? "Nonaktifkan Mitra" : "Aktifkan Mitra"}
+                  </div>
+                </div>
+              </div>
 
-                    <div class="m-header">
-                        <div class="m-info">
-                            <h3>
-                              <i class="fas fa-handshake" style="color:var(--primary);"></i> ${m.nama}
-                              <span class="badge-status ${isAktif ? 'badge-aktif' : 'badge-nonaktif'}">
-                                ${isAktif ? 'Aktif' : 'Non-Aktif'}
-                              </span>
-                            </h3>
-                            <p><i class="fas fa-map-marker-alt"></i> ${m.alamat || "Tidak ada alamat"}</p>
-                            <p style="font-family:monospace; margin-top:5px; color:#ffd700;">ID: ${m.id}</p>
-                        </div>
-                        
-                        <div class="m-fee-box clickable" onclick="showFeeDetail('${m.id}')" title="Klik untuk lihat rincian fee">
-                            <span class="m-fee-label">TOTAL FEE MITRA <i class="fas fa-search-plus" style="font-size:0.65rem;"></i></span>
-                            <span class="m-fee-val">${formatRupiah(m.total_fee || 0)}</span>
-                            <span class="m-fee-unit">${formatRupiah(m.fee_satuan || 0)} /peserta</span>
-                        </div>
-                    </div>
-                    
-                    <div class="stats-grid">
-                        <div class="stat-box" onclick="showList('${m.id}', 'total')">
-                            <span class="sb-val c-total">${m.stats.count.total}</span>
-                            <span class="sb-label">Total<br>Peserta</span>
-                        </div>
-                        <div class="stat-box" onclick="showList('${m.id}', 'lunasBarang')">
-                            <span class="sb-val c-lunas-b">${m.stats.count.lunasBarang}</span>
-                            <span class="sb-label">Lunas<br>Barang</span>
-                        </div>
-                        <div class="stat-box" onclick="showList('${m.id}', 'belumBarang')">
-                            <span class="sb-val c-belum">${m.stats.count.belumBarang}</span>
-                            <span class="sb-label">Belum<br>Lunas</span>
-                        </div>
-                        <div class="stat-box" onclick="showList('${m.id}', 'lunasTotal')">
-                            <span class="sb-val c-lunas-t">${m.stats.count.lunasTotal}</span>
-                            <span class="sb-label">Tamat<br>(100%)</span>
-                        </div>
-                        <div class="stat-box" onclick="showList('${m.id}', 'checkout')">
-                            <span class="sb-val c-checkout">${m.stats.count.checkout || 0}</span>
-                            <span class="sb-label">Putus<br>(Checkout)</span>
-                        </div>
-                    </div>
+              <div class="m-header">
+                <div class="m-info">
+                  <h3>
+                    <i class="fas fa-handshake" style="color:var(--primary);"></i> ${safeNama}
+                    <span class="badge-status ${isAktif ? "badge-aktif" : "badge-nonaktif"}">
+                      ${isAktif ? "Aktif" : "Non-Aktif"}
+                    </span>
+                  </h3>
+                  <p><i class="fas fa-map-marker-alt"></i> ${safeAlamat}</p>
+                  <p style="margin-top:4px; color:#bbb;">
+                    <span style="font-family:monospace; color:var(--primary); font-weight:600;">${safeId}</span>
+                    &bull; <i class="fas fa-phone-alt" style="font-size:0.65rem;"></i> ${safeHp}
+                  </p>
+                </div>
 
-                    ${
-                      m.hp && m.hp !== "-"
-                        ? `
-                    <div class="m-actions">
-                        <a href="${waLink}" target="_blank" class="btn-wa">
-                            <i class="fab fa-whatsapp"></i> Hubungi Mitra
-                        </a>
-                    </div>`
-                        : ""
-                    }
-                </div>`;
+                <div class="m-fee-box clickable" onclick="showFeeDetail('${safeId}')" title="Klik untuk lihat rincian fee">
+                  <span class="m-fee-label">TOTAL FEE <i class="fas fa-search-plus" style="font-size:0.6rem;"></i></span>
+                  <span class="m-fee-val">${formatRupiah(m.total_fee || 0)}</span>
+                  <span class="m-fee-unit">${formatRupiah(m.fee_satuan || 0)} /peserta</span>
+                </div>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat-box" onclick="showList('${safeId}', 'total')">
+                  <span class="sb-val c-total">${m.stats.count.total}</span>
+                  <span class="sb-label">Total<br>Peserta</span>
+                </div>
+                <div class="stat-box" onclick="showList('${safeId}', 'lunasBarang')">
+                  <span class="sb-val c-lunas-b">${m.stats.count.lunasBarang}</span>
+                  <span class="sb-label">Lunas<br>Barang</span>
+                </div>
+                <div class="stat-box" onclick="showList('${safeId}', 'belumBarang')">
+                  <span class="sb-val c-belum">${m.stats.count.belumBarang}</span>
+                  <span class="sb-label">Belum<br>Lunas</span>
+                </div>
+                <div class="stat-box" onclick="showList('${safeId}', 'lunasTotal')">
+                  <span class="sb-val c-lunas-t">${m.stats.count.lunasTotal}</span>
+                  <span class="sb-label">Tamat<br>(100%)</span>
+                </div>
+                <div class="stat-box" onclick="showList('${safeId}', 'checkout')">
+                  <span class="sb-val c-checkout">${m.stats.count.checkout || 0}</span>
+                  <span class="sb-label">Putus<br>(Checkout)</span>
+                </div>
+              </div>
+
+              <div class="m-actions">
+                ${
+                  hpClean
+                    ? `<a href="${waLink}" target="_blank" class="btn-wa">
+                        <i class="fab fa-whatsapp"></i> Chat Mitra
+                      </a>`
+                    : `<button type="button" class="btn-wa" style="opacity:0.45; cursor:not-allowed;" disabled>
+                        <i class="fab fa-whatsapp"></i> Tanpa No. HP
+                      </button>`
+                }
+                <button type="button" class="btn-link-copy" onclick="copyMitraLink('${safeId}')">
+                  <i class="fas fa-link"></i> Salin Link
+                </button>
+              </div>
+            </div>`;
         });
       }
 
@@ -861,7 +1276,7 @@
         document.querySelectorAll(".dropdown-menu").forEach((el) => {
           if (el.id !== `dropdown-${id}`) el.classList.remove("show");
         });
-        
+
         const target = document.getElementById(`dropdown-${id}`);
         if (target) target.classList.toggle("show");
       }
@@ -876,9 +1291,10 @@
           document.getElementById("modalTitle").innerText = "Edit Data Mitra";
           document.getElementById("mId").value = m.id;
           document.getElementById("mNama").value = m.nama || "";
-          document.getElementById("mHP").value = m.hp || "";
+          document.getElementById("mHP").value = m.hp && m.hp !== "-" ? String(m.hp).replace(/\D/g, "") : "";
           document.getElementById("mAlamat").value = m.alamat || "";
-          document.getElementById("mFee").value = m.fee_satuan || 0;
+          const feeVal = Number(m.fee_satuan || 0);
+          document.getElementById("mFee").value = feeVal > 0 ? feeVal.toLocaleString("id-ID") : "";
           document.getElementById("waExtractSection").style.display = "none";
         } else {
           document.getElementById("modalTitle").innerText = "Tambah Mitra Baru";
@@ -887,6 +1303,7 @@
           document.getElementById("mHP").value = "";
           document.getElementById("mAlamat").value = "";
           document.getElementById("mFee").value = "";
+          document.getElementById("waMitraRaw").value = "";
           document.getElementById("waExtractSection").style.display = "block";
         }
 
@@ -901,9 +1318,15 @@
 
         if (!confirm(`Apakah Anda yakin ingin ${actionName} mitra ini?`)) return;
 
+        const cardEl = document.getElementById(`card-${id}`);
+        if (cardEl) cardEl.classList.add("loading-state");
+
         const res = await fetchData("updateStatusMitra", { id, status: newStatus });
 
+        if (cardEl) cardEl.classList.remove("loading-state");
+
         if (res && res.success) {
+          showToast(`Mitra berhasil di${newStatus ? "aktifkan" : "nonaktifkan"}!`);
           load();
         } else {
           alert(`Gagal ${actionName} mitra.`);
@@ -915,6 +1338,7 @@
         if (!mitra) return;
 
         isFeeModalActive = false;
+        currentPopupMitra = mitra;
         document.getElementById("popupFilterBar").style.display = "flex";
 
         let title = "";
@@ -922,21 +1346,22 @@
 
         if (type === "total") {
           title = "Total Peserta";
-          listData = mitra.stats.list.total;
+          listData = mitra.stats.list.total || [];
         } else if (type === "lunasBarang") {
           title = "Lunas Target Barang";
-          listData = mitra.stats.list.lunasBarang;
+          listData = mitra.stats.list.lunasBarang || [];
         } else if (type === "belumBarang") {
           title = "Belum Lunas Barang";
-          listData = mitra.stats.list.belumBarang;
+          listData = mitra.stats.list.belumBarang || [];
         } else if (type === "lunasTotal") {
           title = "Tamat Setoran (100%)";
-          listData = mitra.stats.list.lunasTotal;
+          listData = mitra.stats.list.lunasTotal || [];
         } else if (type === "checkout") {
           title = "Peserta Checkout / Putus";
           listData = mitra.stats.list.checkout || [];
         }
 
+        currentPopupTitle = title;
         document.getElementById("ml-title").innerText = title;
         document.getElementById("ml-mitra").innerText = "Mitra: " + mitra.nama;
 
@@ -947,7 +1372,10 @@
         const uniquePaket = [...new Set(currentPopupRawList.map((p) => p.paket))];
         uniquePaket.forEach((pkt) => {
           if (pkt) {
-            selectPaket.innerHTML += `<option value="${pkt}">${pkt}</option>`;
+            const opt = document.createElement("option");
+            opt.value = pkt;
+            opt.textContent = pkt;
+            selectPaket.appendChild(opt);
           }
         });
 
@@ -962,29 +1390,36 @@
         if (!mitra) return;
 
         isFeeModalActive = true;
+        currentPopupMitra = mitra;
+        currentPopupTitle = "Rincian Fee Mitra";
         document.getElementById("popupFilterBar").style.display = "none";
 
         document.getElementById("ml-title").innerText = "Rincian Fee Mitra";
-        document.getElementById("ml-mitra").innerText = "Mitra: " + mitra.nama + " (Total: " + formatRupiah(mitra.total_fee) + ")";
+        document.getElementById("ml-mitra").innerText = "Mitra: " + mitra.nama;
 
         const body = document.getElementById("modalListBody");
         body.innerHTML = "";
 
         const details = mitra.stats.feeDetails || [];
+        currentPopupFilteredList = details;
+
+        document.getElementById("popupMetaLeft").innerText = `${details.length} peserta penyumbang fee`;
+        document.getElementById("popupMetaRight").innerText = `Total: ${formatRupiah(mitra.total_fee || 0)}`;
 
         if (details.length === 0) {
-          body.innerHTML = '<div style="text-align:center; padding:30px; color:#666;">Belum ada rincian fee untuk mitra ini.</div>';
+          body.innerHTML =
+            '<div style="text-align:center; padding:30px; color:#666;">Belum ada rincian fee untuk mitra ini.</div>';
         } else {
           details.forEach((item, index) => {
             body.innerHTML += `
               <div class="p-detail-item">
-                  <div>
-                      <div class="p-name"><span style="color:#aaa; margin-right:5px;">${index + 1}.</span> ${item.nama}</div>
-                      <div class="p-paket">${item.paket} &bull; <span style="color:#4ade80;">${item.keterangan}</span></div>
-                  </div>
-                  <div class="p-setoran" style="color:#4ade80; background:rgba(74, 222, 128, 0.1); border-color:rgba(74, 222, 128, 0.2);">
-                      +${formatRupiah(item.nominal)}
-                  </div>
+                <div>
+                  <div class="p-name"><span style="color:#aaa; margin-right:5px;">${index + 1}.</span> ${escapeHtml(item.nama)}</div>
+                  <div class="p-paket">${escapeHtml(item.paket)} &bull; <span style="color:#4ade80;">${escapeHtml(item.keterangan)}</span></div>
+                </div>
+                <div class="p-setoran" style="color:#4ade80; background:rgba(74, 222, 128, 0.1); border-color:rgba(74, 222, 128, 0.2);">
+                  +${formatRupiah(item.nominal)}
+                </div>
               </div>`;
           });
         }
@@ -997,21 +1432,23 @@
 
         const searchVal = document.getElementById("pfSearch").value.toLowerCase().trim();
         const sortVal = document.getElementById("pfSort").value;
-        const minVal = parseInt(document.getElementById("pfMin").value);
-        const maxVal = parseInt(document.getElementById("pfMax").value);
+        const minVal = parseInt(document.getElementById("pfMin").value, 10);
+        const maxVal = parseInt(document.getElementById("pfMax").value, 10);
         const paketVal = document.getElementById("pfPaket").value;
 
         let filtered = [...currentPopupRawList];
 
         if (searchVal) {
-          filtered = filtered.filter((p) => p.nama.toLowerCase().includes(searchVal));
+          filtered = filtered.filter((p) =>
+            (p.nama || "").toLowerCase().includes(searchVal)
+          );
         }
 
         if (!isNaN(minVal)) {
-          filtered = filtered.filter((p) => p.tercapai >= minVal);
+          filtered = filtered.filter((p) => Number(p.tercapai) >= minVal);
         }
         if (!isNaN(maxVal)) {
-          filtered = filtered.filter((p) => p.tercapai <= maxVal);
+          filtered = filtered.filter((p) => Number(p.tercapai) <= maxVal);
         }
 
         if (paketVal !== "ALL") {
@@ -1019,10 +1456,16 @@
         }
 
         if (sortVal === "desc") {
-          filtered.sort((a, b) => b.tercapai - a.tercapai);
+          filtered.sort((a, b) => Number(b.tercapai) - Number(a.tercapai));
         } else if (sortVal === "asc") {
-          filtered.sort((a, b) => a.tercapai - b.tercapai);
+          filtered.sort((a, b) => Number(a.tercapai) - Number(b.tercapai));
         }
+
+        currentPopupFilteredList = filtered;
+        document.getElementById("popupMetaLeft").innerText =
+          `Menampilkan ${filtered.length} dari ${currentPopupRawList.length} peserta`;
+        document.getElementById("popupMetaRight").innerText =
+          paketVal !== "ALL" ? paketVal : "";
 
         renderPopupList(filtered);
       }
@@ -1032,22 +1475,57 @@
         body.innerHTML = "";
 
         if (listData.length === 0) {
-          body.innerHTML = '<div style="text-align:center; padding:30px; color:#666;">Tidak ada peserta yang cocok dengan filter.</div>';
+          body.innerHTML =
+            '<div style="text-align:center; padding:30px; color:#666;">Tidak ada peserta yang cocok dengan filter.</div>';
           return;
         }
 
         listData.forEach((p, index) => {
           body.innerHTML += `
             <div class="p-detail-item">
-                <div>
-                    <div class="p-name"><span style="color:#aaa; margin-right:5px;">${index + 1}.</span> ${p.nama}</div>
-                    <div class="p-paket">${p.paket}</div>
-                </div>
-                <div class="p-setoran">
-                    Setoran: ${p.tercapai}x
-                </div>
+              <div>
+                <div class="p-name"><span style="color:#aaa; margin-right:5px;">${index + 1}.</span> ${escapeHtml(p.nama)}</div>
+                <div class="p-paket">${escapeHtml(p.paket)}</div>
+              </div>
+              <div class="p-setoran">
+                Setoran: ${p.tercapai}x
+              </div>
             </div>`;
         });
+      }
+
+      function copyPopupReport() {
+        if (!currentPopupMitra) return;
+        let text = `*${currentPopupTitle.toUpperCase()}*\n`;
+        text += `Mitra: *${currentPopupMitra.nama}* (${currentPopupMitra.id})\n`;
+        text += `--------------------------------\n`;
+
+        if (isFeeModalActive) {
+          if (currentPopupFilteredList.length === 0) {
+            text += `Belum ada rincian fee.\n`;
+          } else {
+            currentPopupFilteredList.forEach((item, idx) => {
+              text += `${idx + 1}. ${item.nama} (${item.paket}) : +${formatRupiah(item.nominal)}\n`;
+            });
+            text += `--------------------------------\n`;
+            text += `*TOTAL FEE: ${formatRupiah(currentPopupMitra.total_fee || 0)}*`;
+          }
+        } else {
+          if (currentPopupFilteredList.length === 0) {
+            text += `Tidak ada data peserta.\n`;
+          } else {
+            currentPopupFilteredList.forEach((p, idx) => {
+              text += `${idx + 1}. ${p.nama} [${p.paket}] — ${p.tercapai}x\n`;
+            });
+            text += `--------------------------------\n`;
+            text += `Total: *${currentPopupFilteredList.length} Peserta*`;
+          }
+        }
+
+        navigator.clipboard
+          .writeText(text)
+          .then(() => showToast("Laporan berhasil disalin ke clipboard!"))
+          .catch(() => alert("Gagal menyalin teks otomatis."));
       }
 
       function resetPopupFilterInputs() {
@@ -1062,48 +1540,49 @@
         document.getElementById("modalListPeserta").style.display = "none";
       }
 
-      function filterMitra(q) {
-        const query = q.toLowerCase();
-        const filtered = allMitra.filter(
-          (m) =>
-            m.nama.toLowerCase().includes(query) ||
-            (m.alamat && m.alamat.toLowerCase().includes(query)),
-        );
-        renderList(filtered);
-      }
-
       function toggleAddModal(show) {
         document.getElementById("modalAdd").style.display = show ? "flex" : "none";
       }
 
       function parseWAMitra() {
         const raw = document.getElementById("waMitraRaw").value;
-        if (!raw) return alert("Paste chat WA terlebih dahulu!");
+        if (!raw.trim()) return alert("Paste chat WA terlebih dahulu!");
 
         const nmMatch = raw.match(/Nama\s*[:=]\s*([^\n]+)/i);
-        const hpMatch = raw.match(/(?:HP|WA|No|Nomor)\s*[:=]\s*([\d\+\-\s]+)/i);
+        const hpMatch = raw.match(/(?:HP|WA|No|Nomor|Telp)\s*[:=]\s*([\d\+\-\s]+)/i);
         const alMatch = raw.match(/Alamat\s*[:=]\s*([^\n]+)/i);
+        const feeMatch = raw.match(/(?:Fee|Komisi)\s*[:=]\s*([^\n]+)/i);
 
         if (nmMatch)
           document.getElementById("mNama").value = nmMatch[1].replace(/\*/g, "").trim();
-        if (hpMatch)
-          document.getElementById("mHP").value = hpMatch[1].replace(/\D/g, "");
+        if (hpMatch) {
+          let hp = hpMatch[1].replace(/\D/g, "");
+          if (hp.startsWith("62")) hp = "0" + hp.substring(2);
+          document.getElementById("mHP").value = hp;
+        }
         if (alMatch)
           document.getElementById("mAlamat").value = alMatch[1].replace(/\*/g, "").trim();
+        if (feeMatch) {
+          const feeDigits = feeMatch[1].replace(/\D/g, "");
+          if (feeDigits) {
+            document.getElementById("mFee").value = parseInt(feeDigits, 10).toLocaleString("id-ID");
+          }
+        }
 
-        if (!nmMatch && !hpMatch && !alMatch) {
-          alert("Format WA tidak dikenali. Pastikan ada tulisan Nama:, WA:, atau Alamat:");
+        if (!nmMatch && !hpMatch && !alMatch && !feeMatch) {
+          alert("Format WA tidak dikenali. Pastikan ada tulisan Nama:, WA:, Alamat:, atau Fee:");
         } else {
           document.getElementById("waMitraRaw").value = "";
+          showToast("Biodata berhasil diekstrak ke form!");
         }
       }
 
       async function simpanMitra() {
         const id = document.getElementById("mId").value;
-        const nama = document.getElementById("mNama").value;
-        const hp = document.getElementById("mHP").value;
-        const alamat = document.getElementById("mAlamat").value;
-        const fee = document.getElementById("mFee").value;
+        const nama = document.getElementById("mNama").value.trim();
+        const hp = document.getElementById("mHP").value.trim();
+        const alamat = document.getElementById("mAlamat").value.trim();
+        const fee = parseRibuan(document.getElementById("mFee").value);
 
         if (!nama) return alert("Nama Mitra wajib diisi!");
 
@@ -1121,31 +1600,34 @@
             let hpClean = String(hp).replace(/\D/g, "");
             if (hpClean.startsWith("0")) hpClean = "62" + hpClean.substring(1);
 
-            let waText = `Halo *${nama}*,\n\n`;
-            waText += `Selamat! Pengajuan Anda sebagai *Mitra/Agen Tabungan NIZAMI 2026-2027* telah disetujui. 🥳\n\n`;
-            waText += `Berikut adalah ID Resmi Mitra Anda:\n`;
-            waText += `*${res.id}*\n\n`;
-            waText += `Silakan klik tautan khusus di bawah ini untuk masuk ke Dashboard Anda:\n`;
-            waText += `👉 https://nizami-26-27-fix.vercel.app/mitra.html?id=${res.id}\n\n`;
-            waText += `_(Mohon simpan dan jangan bagikan tautan ini ke orang lain)_\n\n`;
-            waText += `Mari semangat menabung bersama! 💸`;
+            const waText =
+              `Halo *${nama}*,\n\n` +
+              `Selamat! Pengajuan Anda sebagai *Mitra/Agen Tabungan NIZAMI 2026-2027* telah disetujui. 🥳\n\n` +
+              `Berikut adalah ID Resmi Mitra Anda:\n` +
+              `*${res.id}*\n\n` +
+              `Silakan klik tautan khusus di bawah ini untuk masuk ke Dashboard Anda:\n` +
+              `👉 ${buildMitraLink(res.id)}\n\n` +
+              `_(Mohon simpan dan jangan bagikan tautan ini ke orang lain)_\n\n` +
+              `Mari semangat menabung bersama! 💸`;
 
-            const waLink = `https://wa.me/${hpClean}?text=${encodeURIComponent(waText)}`;
+            const waLink = hpClean
+              ? `https://wa.me/${hpClean}?text=${encodeURIComponent(waText)}`
+              : `https://wa.me/?text=${encodeURIComponent(waText)}`;
 
             document.getElementById("resMitraId").innerText = res.id;
             document.getElementById("waMitraAction").innerHTML = `
-                <a href="${waLink}" target="_blank" style="background:#25D366; color:#fff; text-decoration:none; padding:15px; border-radius:10px; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow: 0 5px 15px rgba(37, 211, 102, 0.4);">
-                    <i class="fab fa-whatsapp" style="font-size:1.5rem;"></i> Kirim Akses ke ${nama}
-                </a>
+              <a href="${waLink}" target="_blank" style="background:#25D366; color:#fff; text-decoration:none; padding:14px; border-radius:10px; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow: 0 5px 15px rgba(37, 211, 102, 0.35);">
+                <i class="fab fa-whatsapp" style="font-size:1.4rem;"></i> Kirim Akses ke ${escapeHtml(nama)}
+              </a>
             `;
             document.getElementById("modalResultMitra").style.display = "flex";
           } else {
-            alert("Data mitra berhasil diperbarui!");
+            showToast("Data mitra berhasil diperbarui!");
           }
 
           load();
         } else {
-          alert("Gagal menyimpan ke server");
+          alert("Gagal menyimpan ke server.");
         }
 
         btn.innerHTML = "SIMPAN DATA";
