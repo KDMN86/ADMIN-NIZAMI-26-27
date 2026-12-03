@@ -149,11 +149,30 @@
         overflow: hidden;
         flex-shrink: 0;
         cursor: pointer;
+        position: relative;
       }
       .paket-img img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+      }
+      .paket-img.has-img {
+        border-style: solid;
+        border-color: #3a3a3a;
+      }
+      .paket-img .zoom-hint {
+        position: absolute;
+        bottom: 3px;
+        right: 3px;
+        background: rgba(0, 0, 0, 0.75);
+        color: var(--primary);
+        font-size: 0.62rem;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .paket-info {
@@ -336,7 +355,7 @@
       .modal-card {
         background: var(--surface);
         width: 100%;
-        max-width: 450px;
+        max-width: 470px;
         padding: 20px;
         border-radius: 16px;
         border: 1px solid var(--border);
@@ -360,6 +379,83 @@
         margin: 0 0 15px 0;
         color: var(--primary);
         font-size: 1.12rem;
+      }
+
+      /* FULLSCREEN IMAGE LIGHTBOX */
+      .lightbox-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.96);
+        z-index: 999;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 16px;
+        backdrop-filter: blur(8px);
+      }
+      .lb-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        z-index: 2;
+      }
+      .lb-title {
+        color: #fff;
+        font-size: 0.98rem;
+        font-weight: 600;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .lb-close {
+        background: #222;
+        border: 1px solid #444;
+        color: #fff;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .lb-body {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: auto;
+        padding: 12px 0;
+      }
+      .lb-body img {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        border-radius: 10px;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.9);
+      }
+      .lb-bottom {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        z-index: 2;
+      }
+      .btn-lb-edit {
+        background: #222;
+        color: var(--primary);
+        border: 1px solid rgba(255, 215, 0, 0.4);
+        padding: 10px 18px;
+        border-radius: 25px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 7px;
       }
 
       .form-grid-2 {
@@ -449,15 +545,24 @@
         border-radius: 10px;
         padding: 10px;
         border: 1px solid #333;
-        min-height: 130px;
-        max-height: 240px;
+        min-height: 150px;
+        max-height: 270px;
       }
       .isi-row {
+        background: #171717;
+        border: 1px solid #2c2c2c;
+        border-radius: 8px;
+        padding: 8px;
+        margin-bottom: 8px;
+        position: relative;
+      }
+      .isi-row:last-child {
+        margin-bottom: 0;
+      }
+      .isi-row-top {
         display: flex;
         gap: 6px;
-        margin-bottom: 8px;
         align-items: center;
-        position: relative;
       }
       .ac-wrap {
         flex: 1;
@@ -466,12 +571,12 @@
       .isi-row input {
         width: 100%;
         box-sizing: border-box;
-        padding: 8px 10px;
+        padding: 7px 9px;
         background: #222;
         border: 1px solid #444;
         color: #fff;
         border-radius: 6px;
-        font-size: 0.84rem;
+        font-size: 0.83rem;
         outline: none;
         transition: 0.2s;
       }
@@ -479,17 +584,19 @@
         border-color: var(--primary);
       }
       .isi-row input.i-qty {
-        flex: 0 0 50px;
+        flex: 0 0 46px;
         text-align: center;
+        padding: 7px 4px;
       }
       .isi-row input.i-sat {
-        flex: 0 0 58px;
+        flex: 0 0 54px;
         background: #1a1a1a;
         color: #888;
         border-color: #333;
         cursor: not-allowed;
-        font-size: 0.76rem;
+        font-size: 0.74rem;
         text-align: center;
+        padding: 7px 4px;
       }
       .btn-del-isi {
         background: transparent;
@@ -497,7 +604,43 @@
         border: none;
         font-size: 1.05rem;
         cursor: pointer;
-        padding: 0 3px;
+        padding: 0 2px;
+      }
+
+      /* DETAIL HARGA BELI & JUAL PER ITEM */
+      .item-price-detail {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 6px;
+        padding-top: 5px;
+        border-top: 1px dashed #2b2b2b;
+        font-size: 0.71rem;
+        color: #999;
+      }
+      .ip-unit {
+        display: flex;
+        gap: 8px;
+      }
+      .ip-unit span b.beli {
+        color: #ff8a9b;
+        font-weight: 600;
+      }
+      .ip-unit span b.jual {
+        color: #ffd700;
+        font-weight: 600;
+      }
+      .ip-sub {
+        color: #ccc;
+        font-weight: 600;
+      }
+      .ip-sub b.sub-beli {
+        color: #ff8a9b;
+      }
+      .ip-sub b.sub-jual {
+        color: #4ade80;
       }
 
       .ac-dropdown {
@@ -542,12 +685,15 @@
         justify-content: space-between;
         font-size: 0.8rem;
         color: #aaa;
-        margin-bottom: 4px;
+        margin-bottom: 5px;
         align-items: center;
       }
       .sum-item b {
         color: #fff;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+      }
+      .sum-item.tabungan b {
+        color: #60a5fa;
       }
       .sum-item.profit {
         border-top: 1px dashed #333;
@@ -634,6 +780,37 @@
       <i class="fas fa-plus"></i>
     </button>
 
+    <!-- MODAL FULLSCREEN PREVIEW GAMBAR PAKET -->
+    <div
+      id="modalLightbox"
+      class="lightbox-modal"
+      onclick="tutupLightbox(event)"
+    >
+      <div class="lb-top" onclick="event.stopPropagation()">
+        <h3 class="lb-title" id="lbTitle">Foto Paket</h3>
+        <button
+          class="lb-close"
+          onclick="tutupModal('modalLightbox')"
+          title="Tutup"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="lb-body">
+        <img
+          id="lbImage"
+          src=""
+          alt="Preview Paket"
+          onclick="event.stopPropagation()"
+        />
+      </div>
+      <div class="lb-bottom" onclick="event.stopPropagation()">
+        <button class="btn-lb-edit" onclick="gantiFotoDariLightbox()">
+          <i class="fas fa-camera"></i> Ganti Foto Paket
+        </button>
+      </div>
+    </div>
+
     <!-- MODAL TERPADU: TAMBAH / EDIT PAKET + RACIK ISI BARANG -->
     <div id="modalPaket" class="modal">
       <div class="modal-card">
@@ -675,6 +852,7 @@
               id="pHargaSetor"
               class="form-input"
               placeholder="5000"
+              oninput="hitungTotalKalkulator()"
             />
           </div>
         </div>
@@ -687,6 +865,7 @@
               id="pTargetTotal"
               class="form-input"
               placeholder="330"
+              oninput="hitungTotalKalkulator()"
             />
           </div>
           <div>
@@ -696,6 +875,7 @@
               id="pTargetBarang"
               class="form-input"
               placeholder="130"
+              oninput="hitungTotalKalkulator()"
             />
           </div>
         </div>
@@ -742,12 +922,22 @@
             <div class="sum-item">
               <span
                 ><i
+                  class="fas fa-wallet"
+                  style="color: #a78bfa; margin-right: 5px"
+                ></i>
+                Total Setoran (<span id="lblTotalKali">0</span>x):</span
+              >
+              <b id="sumTotalSetor" style="color: #c4b5fd">Rp 0</b>
+            </div>
+            <div class="sum-item">
+              <span
+                ><i
                   class="fas fa-shopping-cart"
                   style="color: #ff6b81; margin-right: 5px"
                 ></i>
-                Total Modal (Beli):</span
+                Modal Beli Barang:</span
               >
-              <b id="sumModal">Rp 0</b>
+              <b id="sumModalBarang">Rp 0</b>
             </div>
             <div class="sum-item">
               <span
@@ -755,17 +945,43 @@
                   class="fas fa-tag"
                   style="color: #ffd700; margin-right: 5px"
                 ></i>
-                Total Harga Jual:</span
+                Jual Barang
+                <small id="lblTargetBarangInfo" style="color: #888"></small
+                >:</span
               >
-              <b id="sumJual">Rp 0</b>
+              <b id="sumJualBarang">Rp 0</b>
+            </div>
+            <div
+              class="sum-item tabungan"
+              id="sumTabunganRow"
+              style="display: none"
+            >
+              <span
+                ><i
+                  class="fas fa-piggy-bank"
+                  style="color: #60a5fa; margin-right: 5px"
+                ></i>
+                Tabungan Uang:</span
+              >
+              <b id="sumTabungan">Rp 0</b>
             </div>
             <div class="sum-item profit">
               <span
                 ><i class="fas fa-chart-line" style="margin-right: 5px"></i>
-                Estimasi Keuntungan:</span
+                Keuntungan Bersih Admin:</span
               >
               <b id="sumProfit">Rp 0</b>
             </div>
+            <div
+              id="sumSelisihAlert"
+              style="
+                font-size: 0.72rem;
+                margin-top: 6px;
+                padding-top: 6px;
+                border-top: 1px dashed #2a2a2a;
+                color: #aaa;
+              "
+            ></div>
           </div>
         </div>
 
@@ -855,12 +1071,30 @@
           .replace(/"/g, "&quot;");
       }
 
-      function getSafeImageUrl(url) {
+      function isItemTabungan(barang) {
+        if (!barang) return false;
+        const nm = String(barang.nama || "").toLowerCase();
+        const sat = String(barang.satuan || "").toLowerCase();
+        return nm.includes("tabungan") || sat === "rupiah";
+      }
+
+      function getSafeImageUrl(url, size = "w800") {
         if (!url) return "";
-        const idMatch = url.match(/id=([^&]+)/);
-        if (idMatch)
-          return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w800`;
+        const idMatch = url.match(/id=([^&]+)/) || url.match(/\/d\/([^/?]+)/);
+        if (idMatch) {
+          return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=${size}`;
+        }
         return url;
+      }
+
+      function handleImgError(imgEl, rawUrl) {
+        if (imgEl.dataset.retried) return;
+        imgEl.dataset.retried = "1";
+        const idMatch =
+          rawUrl.match(/id=([^&]+)/) || rawUrl.match(/\/d\/([^/?]+)/);
+        if (idMatch) {
+          imgEl.src = `https://lh3.googleusercontent.com/d/${idMatch[1]}`;
+        }
       }
 
       async function load() {
@@ -928,10 +1162,16 @@
         }
 
         items.forEach((p) => {
-          let safeUrl = getSafeImageUrl(p.foto);
+          let safeUrl = getSafeImageUrl(p.foto, "w800");
+          let rawFotoEscaped = escapeHtml(p.foto).replace(/'/g, "\\'");
           let imgHtml = safeUrl
-            ? `<img src="${safeUrl}" loading="lazy">`
+            ? `<img src="${safeUrl}" onerror="handleImgError(this, '${rawFotoEscaped}')"><span class="zoom-hint"><i class="fas fa-expand"></i></span>`
             : `<i class="fas fa-box-open" style="font-size:1.5rem; color:#555;"></i>`;
+          let imgClass = safeUrl ? "paket-img has-img" : "paket-img";
+          let imgTitle = safeUrl
+            ? "Ketuk untuk perbesar gambar"
+            : "Ketuk untuk upload foto";
+
           let hiddenClass = p.tampil ? "" : "hidden";
           let checked = p.tampil ? "checked" : "";
 
@@ -961,7 +1201,7 @@
           container.innerHTML += `
             <div class="paket-card ${hiddenClass}">
               <div class="pc-top">
-                <div class="paket-img" onclick="bukaModalFoto(${p._idx})" title="Ketuk untuk ubah foto">${imgHtml}</div>
+                <div class="${imgClass}" onclick="klikGambarPaket(${p._idx})" title="${imgTitle}">${imgHtml}</div>
                 <div class="paket-info">
                   <h4>${escapeHtml(p.nama)}</h4>
                   <div class="badge-row">
@@ -989,6 +1229,41 @@
               </div>
             </div>`;
         });
+      }
+
+      // --- LIGHTBOX FULL LAYAR SAAT GAMBAR PAKET DIKLIK ---
+      function klikGambarPaket(idx) {
+        const p = allPaket[idx];
+        if (!p) return;
+
+        if (!p.foto) {
+          bukaModalFoto(idx);
+          return;
+        }
+
+        activePaketIndex = idx;
+        const lbImg = document.getElementById("lbImage");
+        delete lbImg.dataset.retried;
+        lbImg.onerror = () => handleImgError(lbImg, p.foto);
+        document.getElementById("lbTitle").innerText = p.nama;
+        lbImg.src = getSafeImageUrl(p.foto, "w800");
+        document.getElementById("modalLightbox").style.display = "flex";
+      }
+
+      function tutupLightbox(e) {
+        if (
+          e.target.id === "modalLightbox" ||
+          e.target.classList.contains("lb-body")
+        ) {
+          tutupModal("modalLightbox");
+        }
+      }
+
+      function gantiFotoDariLightbox() {
+        tutupModal("modalLightbox");
+        if (activePaketIndex >= 0) {
+          bukaModalFoto(activePaketIndex);
+        }
       }
 
       function tutupModal(id) {
@@ -1066,7 +1341,6 @@
         const jenis = document.getElementById("pJenis").value;
         if (!nama) return alert("Nama paket wajib diisi!");
 
-        // Kumpulkan & validasi rincian barang jika bukan Paket Uang Tunai
         let items = [];
         let adaError = false;
 
@@ -1258,7 +1532,7 @@
         btn.disabled = false;
       }
 
-      // --- 3. BUILDER RINCIAN ISI PAKET & CUSTOM AUTOCOMPLETE ---
+      // --- 3. BUILDER RINCIAN ISI PAKET & DETAIL HARGA PER PRODUK ---
       function renderIsiForm(items) {
         const area = document.getElementById("isiArea");
         area.innerHTML = "";
@@ -1277,20 +1551,57 @@
         const row = document.createElement("div");
         row.className = "isi-row";
 
-        const isKnown = masterBarang.some((b) => b.nama === nama);
+        const barangDitemukan = masterBarang.find((b) => b.nama === nama);
         const borderStyle =
-          nama === "" ? "#444" : isKnown ? "#4ade80" : "#ff6b81";
+          nama === "" ? "#444" : barangDitemukan ? "#4ade80" : "#ff6b81";
 
         row.innerHTML = `
-          <div class="ac-wrap">
-            <input type="text" class="in-nama" style="border-color:${borderStyle}" placeholder="Ketik nama barang..." value="${escapeHtml(nama)}" oninput="filterAutocomplete(this)" onfocus="filterAutocomplete(this)" onblur="tutupAutocompleteDelay(this)">
-            <div class="ac-dropdown"></div>
+          <div class="isi-row-top">
+            <div class="ac-wrap">
+              <input type="text" class="in-nama" style="border-color:${borderStyle}" placeholder="Ketik nama barang..." value="${escapeHtml(nama)}" oninput="filterAutocomplete(this)" onfocus="filterAutocomplete(this)" onblur="tutupAutocompleteDelay(this)">
+              <div class="ac-dropdown"></div>
+            </div>
+            <input type="number" class="in-qty i-qty" placeholder="Qty" value="${qty}" min="1" oninput="updateDetailHargaBaris(this)">
+            <input type="text" class="in-sat i-sat" placeholder="Sat" value="${escapeHtml(sat)}" readonly tabindex="-1">
+            <button type="button" class="btn-del-isi" onclick="hapusBaris(this)"><i class="fas fa-times-circle"></i></button>
           </div>
-          <input type="number" class="in-qty i-qty" placeholder="Qty" value="${qty}" min="1" oninput="hitungTotalKalkulator()">
-          <input type="text" class="in-sat i-sat" placeholder="Sat" value="${escapeHtml(sat)}" readonly tabindex="-1">
-          <button type="button" class="btn-del-isi" onclick="hapusBaris(this)"><i class="fas fa-times-circle"></i></button>
+          <div class="item-price-detail"></div>
         `;
         area.appendChild(row);
+        renderDetailHargaRow(row);
+      }
+
+      function renderDetailHargaRow(row) {
+        const nm = row.querySelector(".in-nama").value.trim();
+        const qty = parseInt(row.querySelector(".in-qty").value) || 0;
+        const detailBox = row.querySelector(".item-price-detail");
+        const barang = masterBarang.find((b) => b.nama === nm);
+
+        if (!barang) {
+          detailBox.style.display = "none";
+          detailBox.innerHTML = "";
+          return;
+        }
+
+        const subBeli = barang.hargaBeli * qty;
+        const subJual = barang.hargaJual * qty;
+
+        detailBox.style.display = "flex";
+        detailBox.innerHTML = `
+          <div class="ip-unit">
+            <span>Beli: <b class="beli">${formatRp(barang.hargaBeli)}</b></span>
+            <span>Jual: <b class="jual">${formatRp(barang.hargaJual)}</b></span>
+          </div>
+          <div class="ip-sub">
+            Total: <b class="sub-beli">${formatRp(subBeli)}</b> / <b class="sub-jual">${formatRp(subJual)}</b>
+          </div>
+        `;
+      }
+
+      function updateDetailHargaBaris(qtyInput) {
+        const row = qtyInput.closest(".isi-row");
+        renderDetailHargaRow(row);
+        hitungTotalKalkulator();
       }
 
       function filterAutocomplete(inputEl) {
@@ -1337,7 +1648,7 @@
       }
 
       function hapusBaris(btn) {
-        btn.parentElement.remove();
+        btn.closest(".isi-row").remove();
         hitungTotalKalkulator();
       }
 
@@ -1349,6 +1660,7 @@
         if (val === "") {
           inputElement.style.borderColor = "#444";
           satInput.value = "";
+          renderDetailHargaRow(row);
           hitungTotalKalkulator();
           return;
         }
@@ -1361,12 +1673,24 @@
           inputElement.style.borderColor = "#ff6b81";
           satInput.value = "";
         }
+        renderDetailHargaRow(row);
         hitungTotalKalkulator();
       }
 
       function hitungTotalKalkulator() {
-        let totalModal = 0;
-        let totalJual = 0;
+        const hargaSetor =
+          Number(document.getElementById("pHargaSetor").value) || 0;
+        const targetTotal =
+          Number(document.getElementById("pTargetTotal").value) || 0;
+        const targetBarang =
+          Number(document.getElementById("pTargetBarang").value) || 0;
+
+        const totalSetorPeserta = hargaSetor * targetTotal;
+        const jatahJualBarang = hargaSetor * targetBarang;
+
+        let modalBarang = 0;
+        let jualBarang = 0;
+        let totalTabungan = 0;
 
         const rows = document.querySelectorAll(".isi-row");
         rows.forEach((r) => {
@@ -1375,16 +1699,59 @@
 
           const barang = masterBarang.find((b) => b.nama === nm);
           if (barang) {
-            totalModal += barang.hargaBeli * qty;
-            totalJual += barang.hargaJual * qty;
+            if (isItemTabungan(barang)) {
+              totalTabungan += barang.hargaJual * qty;
+            } else {
+              modalBarang += barang.hargaBeli * qty;
+              jualBarang += barang.hargaJual * qty;
+            }
           }
         });
 
-        document.getElementById("sumModal").innerText = formatRp(totalModal);
-        document.getElementById("sumJual").innerText = formatRp(totalJual);
-        document.getElementById("sumProfit").innerText = formatRp(
-          totalJual - totalModal,
-        );
+        const profitAdmin =
+          totalSetorPeserta > 0
+            ? totalSetorPeserta - modalBarang - totalTabungan
+            : jualBarang - modalBarang;
+
+        document.getElementById("lblTotalKali").innerText = targetTotal;
+        document.getElementById("sumTotalSetor").innerText =
+          formatRp(totalSetorPeserta);
+        document.getElementById("sumModalBarang").innerText =
+          formatRp(modalBarang);
+        document.getElementById("sumJualBarang").innerText =
+          formatRp(jualBarang);
+
+        const infoTargetEl = document.getElementById("lblTargetBarangInfo");
+        if (jatahJualBarang > 0) {
+          infoTargetEl.innerText = `(Target ${targetBarang}x = ${formatRp(jatahJualBarang)})`;
+        } else {
+          infoTargetEl.innerText = "";
+        }
+
+        const tabunganRow = document.getElementById("sumTabunganRow");
+        if (totalTabungan > 0) {
+          tabunganRow.style.display = "flex";
+          document.getElementById("sumTabungan").innerText =
+            formatRp(totalTabungan);
+        } else {
+          tabunganRow.style.display = "none";
+        }
+
+        document.getElementById("sumProfit").innerText = formatRp(profitAdmin);
+
+        const alertEl = document.getElementById("sumSelisihAlert");
+        if (jatahJualBarang > 0 && jualBarang > 0) {
+          const selisihTarget = jualBarang - jatahJualBarang;
+          if (selisihTarget === 0) {
+            alertEl.innerHTML = `<span style="color:#4ade80;"><i class="fas fa-check-circle"></i> Harga jual barang pas dengan target ${targetBarang}x setor (${formatRp(jatahJualBarang)}).</span>`;
+          } else if (selisihTarget < 0) {
+            alertEl.innerHTML = `<span style="color:#fbbf24;"><i class="fas fa-exclamation-triangle"></i> Racikan barang kurang <b>${formatRp(Math.abs(selisihTarget))}</b> dari target ${targetBarang}x setor (${formatRp(jatahJualBarang)}).</span>`;
+          } else {
+            alertEl.innerHTML = `<span style="color:#ff8a9b;"><i class="fas fa-exclamation-circle"></i> Racikan barang melebihi target ${targetBarang}x setor sebesar <b>${formatRp(selisihTarget)}</b>.</span>`;
+          }
+        } else {
+          alertEl.innerHTML = "";
+        }
       }
 
       load();
