@@ -932,24 +932,22 @@
             <div class="sum-item">
               <span
                 ><i
+                  class="fas fa-tag"
+                  style="color: #ffd700; margin-right: 5px"
+                ></i>
+                Total Setoran Barang (<span id="lblBarangKali">0</span>x):</span
+              >
+              <b id="sumSetorBarang" style="color: #ffd700">Rp 0</b>
+            </div>
+            <div class="sum-item">
+              <span
+                ><i
                   class="fas fa-shopping-cart"
                   style="color: #ff6b81; margin-right: 5px"
                 ></i>
                 Modal Beli Barang:</span
               >
               <b id="sumModalBarang">Rp 0</b>
-            </div>
-            <div class="sum-item">
-              <span
-                ><i
-                  class="fas fa-tag"
-                  style="color: #ffd700; margin-right: 5px"
-                ></i>
-                Jual Barang
-                <small id="lblTargetBarangInfo" style="color: #888"></small
-                >:</span
-              >
-              <b id="sumJualBarang">Rp 0</b>
             </div>
             <div
               class="sum-item tabungan"
@@ -972,16 +970,6 @@
               >
               <b id="sumProfit">Rp 0</b>
             </div>
-            <div
-              id="sumSelisihAlert"
-              style="
-                font-size: 0.72rem;
-                margin-top: 6px;
-                padding-top: 6px;
-                border-top: 1px dashed #2a2a2a;
-                color: #aaa;
-              "
-            ></div>
           </div>
         </div>
 
@@ -1686,10 +1674,9 @@
           Number(document.getElementById("pTargetBarang").value) || 0;
 
         const totalSetorPeserta = hargaSetor * targetTotal;
-        const jatahJualBarang = hargaSetor * targetBarang;
+        const totalSetorBarang = hargaSetor * targetBarang;
 
         let modalBarang = 0;
-        let jualBarang = 0;
         let totalTabungan = 0;
 
         const rows = document.querySelectorAll(".isi-row");
@@ -1703,7 +1690,6 @@
               totalTabungan += barang.hargaJual * qty;
             } else {
               modalBarang += barang.hargaBeli * qty;
-              jualBarang += barang.hargaJual * qty;
             }
           }
         });
@@ -1711,22 +1697,18 @@
         const profitAdmin =
           totalSetorPeserta > 0
             ? totalSetorPeserta - modalBarang - totalTabungan
-            : jualBarang - modalBarang;
+            : 0;
 
         document.getElementById("lblTotalKali").innerText = targetTotal;
         document.getElementById("sumTotalSetor").innerText =
           formatRp(totalSetorPeserta);
+
+        document.getElementById("lblBarangKali").innerText = targetBarang;
+        document.getElementById("sumSetorBarang").innerText =
+          formatRp(totalSetorBarang);
+
         document.getElementById("sumModalBarang").innerText =
           formatRp(modalBarang);
-        document.getElementById("sumJualBarang").innerText =
-          formatRp(jualBarang);
-
-        const infoTargetEl = document.getElementById("lblTargetBarangInfo");
-        if (jatahJualBarang > 0) {
-          infoTargetEl.innerText = `(Target ${targetBarang}x = ${formatRp(jatahJualBarang)})`;
-        } else {
-          infoTargetEl.innerText = "";
-        }
 
         const tabunganRow = document.getElementById("sumTabunganRow");
         if (totalTabungan > 0) {
@@ -1738,20 +1720,6 @@
         }
 
         document.getElementById("sumProfit").innerText = formatRp(profitAdmin);
-
-        const alertEl = document.getElementById("sumSelisihAlert");
-        if (jatahJualBarang > 0 && jualBarang > 0) {
-          const selisihTarget = jualBarang - jatahJualBarang;
-          if (selisihTarget === 0) {
-            alertEl.innerHTML = `<span style="color:#4ade80;"><i class="fas fa-check-circle"></i> Harga jual barang pas dengan target ${targetBarang}x setor (${formatRp(jatahJualBarang)}).</span>`;
-          } else if (selisihTarget < 0) {
-            alertEl.innerHTML = `<span style="color:#fbbf24;"><i class="fas fa-exclamation-triangle"></i> Racikan barang kurang <b>${formatRp(Math.abs(selisihTarget))}</b> dari target ${targetBarang}x setor (${formatRp(jatahJualBarang)}).</span>`;
-          } else {
-            alertEl.innerHTML = `<span style="color:#ff8a9b;"><i class="fas fa-exclamation-circle"></i> Racikan barang melebihi target ${targetBarang}x setor sebesar <b>${formatRp(selisihTarget)}</b>.</span>`;
-          }
-        } else {
-          alertEl.innerHTML = "";
-        }
       }
 
       load();
