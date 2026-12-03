@@ -568,7 +568,9 @@
         flex: 1;
         position: relative;
       }
-      .isi-row input {
+      .isi-row input.in-nama,
+      .isi-row input.i-qty,
+      .isi-row input.i-sat {
         width: 100%;
         box-sizing: border-box;
         padding: 7px 9px;
@@ -580,7 +582,8 @@
         outline: none;
         transition: 0.2s;
       }
-      .isi-row input:focus {
+      .isi-row input.in-nama:focus,
+      .isi-row input.i-qty:focus {
         border-color: var(--primary);
       }
       .isi-row input.i-qty {
@@ -607,26 +610,56 @@
         padding: 0 2px;
       }
 
-      /* DETAIL HARGA BELI & JUAL PER ITEM */
+      /* DETAIL HARGA BELI (EDITABLE) & JUAL PER ITEM */
       .item-price-detail {
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 6px;
-        margin-top: 6px;
-        padding-top: 5px;
+        margin-top: 7px;
+        padding-top: 6px;
         border-top: 1px dashed #2b2b2b;
         font-size: 0.71rem;
         color: #999;
       }
       .ip-unit {
         display: flex;
+        align-items: center;
         gap: 8px;
       }
-      .ip-unit span b.beli {
+      .beli-edit-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .in-beli {
+        width: 82px;
+        padding: 3px 6px;
+        background: #24191c;
+        border: 1px solid rgba(255, 138, 155, 0.45);
         color: #ff8a9b;
-        font-weight: 600;
+        font-weight: 700;
+        font-size: 0.74rem;
+        border-radius: 5px;
+        outline: none;
+        text-align: right;
+      }
+      .in-beli:focus {
+        border-color: var(--primary);
+        background: #2b2416;
+        color: #ffd700;
+      }
+      .in-beli.changed {
+        border-color: #fbbf24;
+        background: rgba(251, 191, 36, 0.16);
+        color: #fde047;
+      }
+      .in-beli:disabled {
+        background: #1a1a1a;
+        border-color: #333;
+        color: #60a5fa;
+        cursor: not-allowed;
       }
       .ip-unit span b.jual {
         color: #ffd700;
@@ -704,6 +737,12 @@
       .sum-item.profit b {
         color: #4ade80;
         font-size: 1rem;
+      }
+      .sync-note {
+        font-size: 0.7rem;
+        color: #fbbf24;
+        margin-top: 6px;
+        display: none;
       }
     </style>
   </head>
@@ -970,6 +1009,10 @@
               >
               <b id="sumProfit">Rp 0</b>
             </div>
+            <div id="syncNote" class="sync-note">
+              <i class="fas fa-info-circle"></i> Perubahan Harga Beli akan
+              otomatis diperbarui ke <b>MASTER_BARANG</b> saat disimpan.
+            </div>
           </div>
         </div>
 
@@ -1175,13 +1218,19 @@
           }
 
           let finHtml = "";
-          if (!isUang && (p.totalModal > 0 || p.totalJual > 0)) {
-            let laba = (p.totalJual || 0) - (p.totalModal || 0);
+          if (!isUang && (p.totalModal > 0 || p.hargaSetor > 0)) {
+            const totalSetorPeserta =
+              (Number(p.hargaSetor) || 0) * (Number(p.targetTotal) || 0);
+            const laba =
+              totalSetorPeserta > 0
+                ? totalSetorPeserta - (Number(p.totalModal) || 0)
+                : (Number(p.totalJual) || 0) - (Number(p.totalModal) || 0);
+
             finHtml = `
               <div class="fin-strip">
-                <div><span>Modal Beli</span><b>${formatRp(p.totalModal)}</b></div>
-                <div><span>Harga Jual</span><b>${formatRp(p.totalJual)}</b></div>
-                <div class="profit"><span>Margin</span><b>${formatRp(laba)}</b></div>
+                <div><span>Modal + Tabungan</span><b>${formatRp(p.totalModal)}</b></div>
+                <div><span>Total Setoran</span><b>${formatRp(totalSetorPeserta)}</b></div>
+                <div class="profit"><span>Margin Admin</span><b>${formatRp(laba)}</b></div>
               </div>
             `;
           }
@@ -1276,6 +1325,7 @@
         document.getElementById("mPaketTitle").innerHTML = isEdit
           ? `<i class="fas fa-edit"></i> Edit Paket & Rincian Barang`
           : `<i class="fas fa-box"></i> Tambah Paket Baru`;
+        document.getElementById("syncNote").style.display = "none";
 
         const area = document.getElementById("isiArea");
 
@@ -1338,14 +1388,21 @@
             const nm = r.querySelector(".in-nama").value.trim();
             const qt = Number(r.querySelector(".in-qty").value) || 0;
             const st = r.querySelector(".in-sat").value.trim();
+            const beliInput = r.querySelector(".in-beli");
+            const hargaBeliBaru = beliInput ? Number(beliInput.value) || 0 : 0;
 
             if (nm !== "") {
-              const isValid = masterBarang.some((b) => b.nama === nm);
-              if (!isValid) {
+              const masterItem = masterBarang.find((b) => b.nama === nm);
+              if (!masterItem) {
                 adaError = true;
                 r.querySelector(".in-nama").style.borderColor = "#ff6b81";
               } else if (qt > 0) {
-                items.push({ namaBarang: nm, qty: qt, satuan: st });
+                items.push({
+                  namaBarang: nm,
+                  qty: qt,
+                  satuan: st,
+                  hargaBeli: hargaBeliBaru,
+                });
               }
             }
           });
@@ -1377,7 +1434,7 @@
 
         const btn = document.getElementById("btnSimpanPaket");
         btn.innerHTML =
-          '<i class="fas fa-spinner fa-spin"></i> Menyimpan Paket & Barang...';
+          '<i class="fas fa-spinner fa-spin"></i> Menyimpan Paket & Master Barang...';
         btn.disabled = true;
 
         const action = mode === "edit" ? "editPaketAdmin" : "tambahPaketAdmin";
@@ -1520,7 +1577,7 @@
         btn.disabled = false;
       }
 
-      // --- 3. BUILDER RINCIAN ISI PAKET & DETAIL HARGA PER PRODUK ---
+      // --- 3. BUILDER RINCIAN ISI PAKET & EDIT HARGA BELI PER PRODUK ---
       function renderIsiForm(items) {
         const area = document.getElementById("isiArea");
         area.innerHTML = "";
@@ -1559,7 +1616,7 @@
         renderDetailHargaRow(row);
       }
 
-      function renderDetailHargaRow(row) {
+      function renderDetailHargaRow(row, customHargaBeli = null) {
         const nm = row.querySelector(".in-nama").value.trim();
         const qty = parseInt(row.querySelector(".in-qty").value) || 0;
         const detailBox = row.querySelector(".item-price-detail");
@@ -1571,13 +1628,28 @@
           return;
         }
 
-        const subBeli = barang.hargaBeli * qty;
+        const isTab = isItemTabungan(barang);
+        const hargaBeliAktif =
+          customHargaBeli !== null ? customHargaBeli : barang.hargaBeli;
+        const subBeli = hargaBeliAktif * qty;
         const subJual = barang.hargaJual * qty;
+        const isChanged = !isTab && hargaBeliAktif !== barang.hargaBeli;
 
         detailBox.style.display = "flex";
         detailBox.innerHTML = `
           <div class="ip-unit">
-            <span>Beli: <b class="beli">${formatRp(barang.hargaBeli)}</b></span>
+            <span class="beli-edit-wrap">
+              Beli:
+              <input
+                type="number"
+                class="in-beli ${isChanged ? "changed" : ""}"
+                value="${hargaBeliAktif}"
+                min="0"
+                ${isTab ? "disabled" : ""}
+                oninput="onHargaBeliInput(this)"
+                title="Ubah harga beli (akan otomatis memperbarui MASTER_BARANG)"
+              />
+            </span>
             <span>Jual: <b class="jual">${formatRp(barang.hargaJual)}</b></span>
           </div>
           <div class="ip-sub">
@@ -1586,9 +1658,49 @@
         `;
       }
 
+      function onHargaBeliInput(beliInput) {
+        const row = beliInput.closest(".isi-row");
+        const nm = row.querySelector(".in-nama").value.trim();
+        const qty = parseInt(row.querySelector(".in-qty").value) || 0;
+        const barang = masterBarang.find((b) => b.nama === nm);
+
+        if (barang) {
+          const valBaru = Number(beliInput.value) || 0;
+          const isChanged = valBaru !== barang.hargaBeli;
+          beliInput.classList.toggle("changed", isChanged);
+
+          const subBeliEl = row.querySelector(".sub-beli");
+          if (subBeliEl) {
+            subBeliEl.innerText = formatRp(valBaru * qty);
+          }
+
+          // Sinkronkan harga beli ke baris lain jika ada barang yang sama dalam paket ini
+          document.querySelectorAll(".isi-row").forEach((otherRow) => {
+            if (otherRow !== row) {
+              const otherNm = otherRow.querySelector(".in-nama").value.trim();
+              if (otherNm === nm) {
+                const otherBeli = otherRow.querySelector(".in-beli");
+                const otherQty =
+                  parseInt(otherRow.querySelector(".in-qty").value) || 0;
+                if (otherBeli) {
+                  otherBeli.value = valBaru;
+                  otherBeli.classList.toggle("changed", isChanged);
+                }
+                const otherSub = otherRow.querySelector(".sub-beli");
+                if (otherSub) otherSub.innerText = formatRp(valBaru * otherQty);
+              }
+            }
+          });
+        }
+
+        hitungTotalKalkulator();
+      }
+
       function updateDetailHargaBaris(qtyInput) {
         const row = qtyInput.closest(".isi-row");
-        renderDetailHargaRow(row);
+        const beliInput = row.querySelector(".in-beli");
+        const customBeli = beliInput ? Number(beliInput.value) || 0 : null;
+        renderDetailHargaRow(row, customBeli);
         hitungTotalKalkulator();
       }
 
@@ -1678,18 +1790,26 @@
 
         let modalBarang = 0;
         let totalTabungan = 0;
+        let adaHargaDiubah = false;
 
         const rows = document.querySelectorAll(".isi-row");
         rows.forEach((r) => {
           const nm = r.querySelector(".in-nama").value.trim();
           const qty = parseInt(r.querySelector(".in-qty").value) || 0;
+          const beliInput = r.querySelector(".in-beli");
 
           const barang = masterBarang.find((b) => b.nama === nm);
           if (barang) {
             if (isItemTabungan(barang)) {
               totalTabungan += barang.hargaJual * qty;
             } else {
-              modalBarang += barang.hargaBeli * qty;
+              const hargaBeliRow = beliInput
+                ? Number(beliInput.value) || 0
+                : barang.hargaBeli;
+              modalBarang += hargaBeliRow * qty;
+              if (hargaBeliRow !== barang.hargaBeli) {
+                adaHargaDiubah = true;
+              }
             }
           }
         });
@@ -1720,6 +1840,9 @@
         }
 
         document.getElementById("sumProfit").innerText = formatRp(profitAdmin);
+        document.getElementById("syncNote").style.display = adaHargaDiubah
+          ? "block"
+          : "none";
       }
 
       load();
