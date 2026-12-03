@@ -66,7 +66,6 @@
       }
 
       .search-input {
-        width: 100%;
         padding: 12px 20px;
         background: #222;
         border: 1px solid #444;
@@ -79,6 +78,35 @@
         width: calc(100% - 40px);
       }
       .search-input:focus {
+        border-color: var(--primary);
+      }
+
+      /* FILTER CHIPS */
+      .filter-bar {
+        display: flex;
+        gap: 8px;
+        padding: 12px 20px 0 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .filter-bar::-webkit-scrollbar {
+        display: none;
+      }
+      .f-chip {
+        background: #1e1e1e;
+        border: 1px solid #333;
+        color: #aaa;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: 0.2s;
+      }
+      .f-chip.active {
+        background: var(--primary);
+        color: #000;
         border-color: var(--primary);
       }
 
@@ -99,20 +127,19 @@
         position: relative;
       }
       .paket-card.hidden {
-        opacity: 0.5;
-        filter: grayscale(50%);
+        opacity: 0.55;
         border-style: dashed;
       }
 
       .pc-top {
         display: flex;
         gap: 15px;
-        margin-bottom: 15px;
-        align-items: center;
+        margin-bottom: 12px;
+        align-items: flex-start;
       }
       .paket-img {
-        width: 70px;
-        height: 70px;
+        width: 72px;
+        height: 72px;
         border-radius: 12px;
         background: #111;
         border: 1px dashed #444;
@@ -121,6 +148,7 @@
         justify-content: center;
         overflow: hidden;
         flex-shrink: 0;
+        cursor: pointer;
       }
       .paket-img img {
         width: 100%;
@@ -130,19 +158,66 @@
 
       .paket-info {
         flex-grow: 1;
+        min-width: 0;
       }
       .paket-info h4 {
-        margin: 0 0 5px 0;
-        font-size: 1.05rem;
+        margin: 0 0 6px 0;
+        font-size: 1.02rem;
         color: #fff;
         line-height: 1.3;
+      }
+
+      .badge-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 8px;
+      }
+      .p-badge {
+        font-size: 0.7rem;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+        background: #2a2a2a;
+        color: #ccc;
+      }
+      .p-badge.uang {
+        background: rgba(74, 222, 128, 0.15);
+        color: #4ade80;
+        border: 1px solid rgba(74, 222, 128, 0.3);
+      }
+      .p-badge.barang {
+        background: rgba(255, 215, 0, 0.15);
+        color: var(--primary);
+        border: 1px solid rgba(255, 215, 0, 0.3);
+      }
+
+      .fin-strip {
+        display: flex;
+        justify-content: space-between;
+        background: #141414;
+        border: 1px solid #2b2b2b;
+        border-radius: 8px;
+        padding: 7px 10px;
+        margin-bottom: 10px;
+        font-size: 0.75rem;
+      }
+      .fin-strip div span {
+        color: #888;
+        display: block;
+        font-size: 0.68rem;
+      }
+      .fin-strip div b {
+        color: #fff;
+      }
+      .fin-strip div.profit b {
+        color: #4ade80;
       }
 
       .toggle-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 5px;
         background: #111;
         padding: 5px 10px;
         border-radius: 8px;
@@ -154,8 +229,8 @@
       .switch {
         position: relative;
         display: inline-block;
-        width: 40px;
-        height: 22px;
+        width: 38px;
+        height: 20px;
       }
       .switch input {
         opacity: 0;
@@ -176,8 +251,8 @@
       .slider:before {
         position: absolute;
         content: "";
-        height: 16px;
-        width: 16px;
+        height: 14px;
+        width: 14px;
         left: 3px;
         bottom: 3px;
         background-color: white;
@@ -193,33 +268,38 @@
 
       .pc-actions {
         display: grid;
-        grid-template-columns: 1fr 1fr auto;
-        gap: 8px;
+        grid-template-columns: 1fr auto auto auto auto;
+        gap: 6px;
+        margin-top: 10px;
       }
       .btn-act {
         background: #222;
         color: #ddd;
-        border: 1px solid #444;
-        padding: 10px;
+        border: 1px solid #3a3a3a;
+        padding: 9px 11px;
         border-radius: 8px;
-        font-size: 0.8rem;
-        font-weight: bold;
+        font-size: 0.78rem;
+        font-weight: 600;
         cursor: pointer;
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
       }
       .btn-act:active {
         background: #333;
       }
       .btn-act.b-gold {
         color: var(--primary);
-        border-color: rgba(255, 215, 0, 0.3);
+        border-color: rgba(255, 215, 0, 0.35);
+      }
+      .btn-act.b-blue {
+        color: #60a5fa;
+        border-color: rgba(96, 165, 250, 0.35);
       }
       .btn-act.b-red {
         color: #ff6b81;
-        border-color: rgba(255, 107, 129, 0.3);
+        border-color: rgba(255, 107, 129, 0.35);
       }
 
       .fab-add {
@@ -250,24 +330,25 @@
         z-index: 100;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: 12px;
         backdrop-filter: blur(5px);
       }
       .modal-card {
         background: var(--surface);
         width: 100%;
-        max-width: 400px;
-        padding: 25px;
+        max-width: 450px;
+        padding: 20px;
         border-radius: 16px;
         border: 1px solid var(--border);
         position: relative;
-        max-height: 85vh;
+        max-height: 92vh;
+        overflow-y: auto;
         display: flex;
         flex-direction: column;
       }
       .m-close {
         position: absolute;
-        top: 15px;
+        top: 14px;
         right: 15px;
         background: transparent;
         border: none;
@@ -276,39 +357,47 @@
         cursor: pointer;
       }
       .m-title {
-        margin: 0 0 20px 0;
+        margin: 0 0 15px 0;
         color: var(--primary);
-        font-size: 1.2rem;
+        font-size: 1.12rem;
       }
 
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
       .form-label {
-        font-size: 0.8rem;
+        font-size: 0.76rem;
         color: #aaa;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
         display: block;
       }
       .form-input {
         width: 100%;
-        padding: 12px;
+        padding: 10px 12px;
         background: #111;
         border: 1px solid #444;
         color: white;
         border-radius: 10px;
         box-sizing: border-box;
         outline: none;
-        margin-bottom: 15px;
-        font-size: 0.95rem;
+        margin-bottom: 11px;
+        font-size: 0.88rem;
+      }
+      .form-input:focus {
+        border-color: var(--primary);
       }
       .btn-full {
         width: 100%;
-        padding: 14px;
+        padding: 13px;
         background: var(--primary);
         color: #000;
         border: none;
         border-radius: 10px;
         font-weight: bold;
         cursor: pointer;
-        font-size: 1rem;
+        font-size: 0.95rem;
       }
 
       .preview-area {
@@ -317,13 +406,16 @@
         background: #111;
         border: 2px dashed #444;
         border-radius: 12px;
-        margin-bottom: 20px;
+        margin-bottom: 15px;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
         position: relative;
         cursor: pointer;
+        text-align: center;
+        color: #888;
+        font-size: 0.85rem;
       }
       .preview-area img {
         width: 100%;
@@ -332,30 +424,54 @@
         display: none;
       }
 
-      /* ISI PAKET BUILDER & CALCULATOR */
+      /* ISI PAKET BUILDER & CUSTOM AUTOCOMPLETE */
+      .section-divider {
+        border-top: 1px dashed #3a3a3a;
+        margin: 6px 0 12px 0;
+        padding-top: 12px;
+      }
+      .section-header-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .section-header-flex span {
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--primary);
+      }
+
       .isi-area {
         overflow-y: auto;
-        flex-grow: 1;
         margin-bottom: 10px;
         background: #111;
         border-radius: 10px;
         padding: 10px;
         border: 1px solid #333;
+        min-height: 130px;
+        max-height: 240px;
       }
       .isi-row {
         display: flex;
-        gap: 8px;
-        margin-bottom: 10px;
+        gap: 6px;
+        margin-bottom: 8px;
         align-items: center;
+        position: relative;
+      }
+      .ac-wrap {
+        flex: 1;
+        position: relative;
       }
       .isi-row input {
-        flex: 1;
-        padding: 8px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 8px 10px;
         background: #222;
         border: 1px solid #444;
         color: #fff;
         border-radius: 6px;
-        font-size: 0.85rem;
+        font-size: 0.84rem;
         outline: none;
         transition: 0.2s;
       }
@@ -363,53 +479,85 @@
         border-color: var(--primary);
       }
       .isi-row input.i-qty {
-        flex: 0 0 55px;
+        flex: 0 0 50px;
         text-align: center;
       }
       .isi-row input.i-sat {
-        flex: 0 0 70px;
+        flex: 0 0 58px;
         background: #1a1a1a;
         color: #888;
         border-color: #333;
         cursor: not-allowed;
+        font-size: 0.76rem;
+        text-align: center;
       }
       .btn-del-isi {
         background: transparent;
         color: #ff6b81;
         border: none;
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         cursor: pointer;
-        padding: 0 5px;
+        padding: 0 3px;
       }
 
-      /* SUMMARY BOX (MODAL & JUAL) */
+      .ac-dropdown {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: #262626;
+        border: 1px solid var(--primary);
+        border-radius: 8px;
+        max-height: 160px;
+        overflow-y: auto;
+        z-index: 200;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
+        display: none;
+      }
+      .ac-item {
+        padding: 8px 10px;
+        border-bottom: 1px solid #333;
+        cursor: pointer;
+        font-size: 0.8rem;
+      }
+      .ac-item:hover {
+        background: #333;
+      }
+      .ac-item small {
+        display: block;
+        color: #4ade80;
+        font-size: 0.7rem;
+      }
+
+      /* SUMMARY BOX */
       .summary-box {
         background: #0a0a0a;
         border: 1px dashed #444;
         border-radius: 10px;
-        padding: 15px;
-        margin-bottom: 15px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
       }
       .sum-item {
         display: flex;
         justify-content: space-between;
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         color: #aaa;
-        margin-bottom: 5px;
+        margin-bottom: 4px;
         align-items: center;
       }
       .sum-item b {
         color: #fff;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
       }
       .sum-item.profit {
         border-top: 1px dashed #333;
-        padding-top: 8px;
-        margin-top: 8px;
+        padding-top: 6px;
+        margin-top: 5px;
+        margin-bottom: 0;
       }
       .sum-item.profit b {
         color: #4ade80;
-        font-size: 1.1rem;
+        font-size: 1rem;
       }
     </style>
   </head>
@@ -421,6 +569,9 @@
         ></a>
         <h2 class="page-title">Master Paket (Katalog)</h2>
       </div>
+      <span id="totalPaketCount" style="font-size: 0.8rem; color: #888"
+        >0 Paket</span
+      >
     </div>
 
     <input
@@ -428,8 +579,46 @@
       id="searchInput"
       class="search-input"
       placeholder="🔍 Cari nama paket..."
-      onkeyup="filterPaket(this.value)"
+      oninput="applyFilter()"
     />
+
+    <div class="filter-bar">
+      <button
+        class="f-chip active"
+        data-filter="all"
+        onclick="setFilter('all', this)"
+      >
+        Semua
+      </button>
+      <button
+        class="f-chip"
+        data-filter="aktif"
+        onclick="setFilter('aktif', this)"
+      >
+        Tampil di Katalog
+      </button>
+      <button
+        class="f-chip"
+        data-filter="hidden"
+        onclick="setFilter('hidden', this)"
+      >
+        Disembunyikan
+      </button>
+      <button
+        class="f-chip"
+        data-filter="uang"
+        onclick="setFilter('uang', this)"
+      >
+        Paket Uang
+      </button>
+      <button
+        class="f-chip"
+        data-filter="barang"
+        onclick="setFilter('barang', this)"
+      >
+        Paket Barang
+      </button>
+    </div>
 
     <div id="listArea">
       <div style="text-align: center; padding: 50px; color: #555">
@@ -437,40 +626,156 @@
       </div>
     </div>
 
-    <button class="fab-add" onclick="bukaModalAdd()">
+    <button
+      class="fab-add"
+      onclick="bukaModalPaket()"
+      title="Tambah Paket Baru"
+    >
       <i class="fas fa-plus"></i>
     </button>
 
-    <datalist id="dlMasterBarang"></datalist>
-
-    <div id="modalAdd" class="modal">
+    <!-- MODAL TERPADU: TAMBAH / EDIT PAKET + RACIK ISI BARANG -->
+    <div id="modalPaket" class="modal">
       <div class="modal-card">
-        <button class="m-close" onclick="tutupModal('modalAdd')">
+        <button class="m-close" onclick="tutupModal('modalPaket')">
           &times;
         </button>
-        <h3 class="m-title"><i class="fas fa-box"></i> Tambah Paket Baru</h3>
-        <label class="form-label">Nama Paket</label>
+        <h3 class="m-title" id="mPaketTitle">
+          <i class="fas fa-box"></i> Tambah Paket Baru
+        </h3>
+        <input type="hidden" id="pMode" value="add" />
+        <input type="hidden" id="pNamaLama" value="" />
+
+        <label class="form-label">Nama Paket *</label>
         <input
           type="text"
-          id="pNamaBaru"
+          id="pNama"
           class="form-input"
-          placeholder="Misal: Paket Lebaran Super"
+          placeholder="Misal: Paket Lebaran Super 5.000"
         />
-        <label class="form-label"
-          >Target Uang Tunai (Berapa x setoran? Kosongkan jika 0)</label
-        >
-        <input
-          type="number"
-          id="pTargetBaru"
-          class="form-input"
-          placeholder="0"
-        />
-        <button onclick="simpanPaketBaru()" class="btn-full" id="btnSimpanBaru">
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">Jenis / Siklus</label>
+            <select
+              id="pJenis"
+              class="form-input"
+              onchange="toggleBuilderByJenis()"
+            >
+              <option value="Harian">Harian</option>
+              <option value="Mingguan">Mingguan</option>
+              <option value="Uang Tunai">Uang Tunai</option>
+              <option value="Custom">Custom</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Nilai per Setor (Rp)</label>
+            <input
+              type="number"
+              id="pHargaSetor"
+              class="form-input"
+              placeholder="5000"
+            />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label">Target Total Setoran</label>
+            <input
+              type="number"
+              id="pTargetTotal"
+              class="form-input"
+              placeholder="330"
+            />
+          </div>
+          <div>
+            <label class="form-label">Target Lunas Barang</label>
+            <input
+              type="number"
+              id="pTargetBarang"
+              class="form-input"
+              placeholder="130"
+            />
+          </div>
+        </div>
+
+        <div id="targetUangWrap" style="display: none">
+          <label class="form-label"
+            >Target Uang Tunai (Khusus Paket Uang)</label
+          >
+          <input
+            type="number"
+            id="pTargetUang"
+            class="form-input"
+            placeholder="0"
+          />
+        </div>
+
+        <!-- AREA RACIK ISI PAKET & KALKULATOR LANGSUNG -->
+        <div id="builderBarangWrap" class="section-divider">
+          <div class="section-header-flex">
+            <span
+              ><i class="fas fa-boxes"></i> Racik Isi Paket & Kalkulator</span
+            >
+            <button
+              type="button"
+              onclick="tambahBarisIsi()"
+              style="
+                background: #2a2a2a;
+                color: var(--primary);
+                border: 1px solid rgba(255, 215, 0, 0.4);
+                border-radius: 6px;
+                padding: 4px 10px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                cursor: pointer;
+              "
+            >
+              <i class="fas fa-plus"></i> Tambah Barang
+            </button>
+          </div>
+
+          <div class="isi-area" id="isiArea"></div>
+
+          <div class="summary-box">
+            <div class="sum-item">
+              <span
+                ><i
+                  class="fas fa-shopping-cart"
+                  style="color: #ff6b81; margin-right: 5px"
+                ></i>
+                Total Modal (Beli):</span
+              >
+              <b id="sumModal">Rp 0</b>
+            </div>
+            <div class="sum-item">
+              <span
+                ><i
+                  class="fas fa-tag"
+                  style="color: #ffd700; margin-right: 5px"
+                ></i>
+                Total Harga Jual:</span
+              >
+              <b id="sumJual">Rp 0</b>
+            </div>
+            <div class="sum-item profit">
+              <span
+                ><i class="fas fa-chart-line" style="margin-right: 5px"></i>
+                Estimasi Keuntungan:</span
+              >
+              <b id="sumProfit">Rp 0</b>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="simpanPaket()" class="btn-full" id="btnSimpanPaket">
           SIMPAN PAKET
         </button>
       </div>
     </div>
 
+    <!-- MODAL UPLOAD FOTO (AUTO COMPRESS) -->
     <div id="modalUpload" class="modal">
       <div class="modal-card">
         <button class="m-close" onclick="tutupModal('modalUpload')">
@@ -481,11 +786,11 @@
           style="
             font-size: 0.8rem;
             color: #aaa;
-            margin-top: -15px;
-            margin-bottom: 20px;
+            margin-top: -12px;
+            margin-bottom: 15px;
           "
         >
-          Pilih foto dari galeri HP untuk ditampilkan di Katalog.
+          Foto otomatis dikompres agar ringan & cepat tampil di HP peserta.
         </p>
 
         <input
@@ -493,18 +798,27 @@
           id="fileInput"
           accept="image/*"
           style="display: none"
-          onchange="previewImage(event)"
+          onchange="previewAndCompressImage(event)"
         />
         <div
           class="preview-area"
           onclick="document.getElementById('fileInput').click()"
         >
           <span id="previewText"
-            ><i class="fas fa-cloud-upload-alt fa-2x"></i><br />Ketuk untuk
-            pilih foto</span
+            ><i class="fas fa-cloud-upload-alt fa-2x"></i><br /><br />Ketuk
+            untuk pilih foto dari galeri</span
           >
           <img id="previewImg" src="" />
         </div>
+        <div
+          id="compressInfo"
+          style="
+            font-size: 0.75rem;
+            color: #4ade80;
+            text-align: center;
+            margin-bottom: 12px;
+          "
+        ></div>
         <button
           onclick="uploadFoto()"
           class="btn-full"
@@ -516,94 +830,29 @@
       </div>
     </div>
 
-    <div id="modalIsi" class="modal">
-      <div class="modal-card" style="height: 95vh; padding: 20px">
-        <button
-          class="m-close"
-          onclick="tutupModal('modalIsi')"
-          style="top: 10px; right: 15px"
-        >
-          &times;
-        </button>
-        <h3
-          class="m-title"
-          id="mNamaPaketIsi"
-          style="font-size: 1rem; margin-bottom: 5px"
-        >
-          Rincian Barang
-        </h3>
-        <p style="font-size: 0.75rem; color: #888; margin-bottom: 10px">
-          <i class="fas fa-info-circle"></i> Pilih barang untuk hitung otomatis
-          modal & profit.
-        </p>
-
-        <div class="isi-area" id="isiArea"></div>
-
-        <button
-          onclick="tambahBarisIsi()"
-          class="btn-full"
-          style="
-            background: #222;
-            color: #fff;
-            border: 1px dashed #555;
-            margin-bottom: 15px;
-            padding: 10px;
-          "
-        >
-          <i class="fas fa-plus"></i> Tambah Barang
-        </button>
-
-        <div class="summary-box" id="summaryBox">
-          <div class="sum-item">
-            <span
-              ><i
-                class="fas fa-shopping-cart"
-                style="color: #ff6b81; margin-right: 5px"
-              ></i>
-              Total Modal (Beli):</span
-            >
-            <b id="sumModal">Rp 0</b>
-          </div>
-          <div class="sum-item">
-            <span
-              ><i
-                class="fas fa-tag"
-                style="color: #ffd700; margin-right: 5px"
-              ></i>
-              Total Harga Jual:</span
-            >
-            <b id="sumJual">Rp 0</b>
-          </div>
-          <div class="sum-item profit">
-            <span
-              ><i class="fas fa-chart-line" style="margin-right: 5px"></i>
-              Estimasi Keuntungan:</span
-            >
-            <b id="sumProfit">Rp 0</b>
-          </div>
-        </div>
-
-        <button onclick="simpanIsiPaket()" class="btn-full" id="btnSimpanIsi">
-          SIMPAN RINCIAN
-        </button>
-      </div>
-    </div>
-
     <script src="script.js"></script>
     <script>
       let allPaket = [];
-      let masterBarang = []; // Variabel penyimpan referensi MASTER_BARANG Lengkap
-      let activePaket = "";
+      let masterBarang = [];
+      let currentFilter = "all";
+      let activePaketIndex = -1;
       let base64String = "";
-      let fileMimeType = "";
+      let fileMimeType = "image/jpeg";
 
-      // Fungsi format Rupiah mandiri untuk Kalkulator
       function formatRp(angka) {
         return new Intl.NumberFormat("id-ID", {
           style: "currency",
           currency: "IDR",
           minimumFractionDigits: 0,
         }).format(angka || 0);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
       function getSafeImageUrl(url) {
@@ -616,31 +865,56 @@
 
       async function load() {
         const container = document.getElementById("listArea");
-
-        // Panggil API Paket & API BarangLengkap secara paralel
         const [dataPaket, dataBarang] = await Promise.all([
           fetchData("getListPaketAdmin"),
-          fetchData("getBarangLengkapAdmin"), // API BARU
+          fetchData("getBarangLengkapAdmin"),
         ]);
 
-        // Olah Data Master Barang untuk Dropdown Autocomplete
         if (Array.isArray(dataBarang)) {
           masterBarang = dataBarang;
-          let dlHtml = "";
-          masterBarang.forEach((b) => {
-            dlHtml += `<option value="${b.nama}"></option>`;
-          });
-          document.getElementById("dlMasterBarang").innerHTML = dlHtml;
         }
 
-        // Olah Data Paket
         if (Array.isArray(dataPaket)) {
           allPaket = dataPaket;
-          renderList(allPaket);
+          applyFilter();
         } else {
           container.innerHTML =
             '<div style="text-align:center; padding:20px; color:#ff6b6b;">Gagal memuat data.</div>';
         }
+      }
+
+      function setFilter(filterKey, btnEl) {
+        currentFilter = filterKey;
+        document
+          .querySelectorAll(".f-chip")
+          .forEach((c) => c.classList.remove("active"));
+        btnEl.classList.add("active");
+        applyFilter();
+      }
+
+      function applyFilter() {
+        const query = document
+          .getElementById("searchInput")
+          .value.toLowerCase()
+          .trim();
+        const filtered = allPaket
+          .map((p, idx) => ({ ...p, _idx: idx }))
+          .filter((p) => {
+            const matchText = p.nama.toLowerCase().includes(query);
+            if (!matchText) return false;
+
+            const isUang =
+              p.nama.toLowerCase().includes("uang") || Number(p.targetUang) > 0;
+            if (currentFilter === "aktif") return p.tampil === true;
+            if (currentFilter === "hidden") return p.tampil === false;
+            if (currentFilter === "uang") return isUang;
+            if (currentFilter === "barang") return !isUang;
+            return true;
+          });
+
+        document.getElementById("totalPaketCount").innerText =
+          `${filtered.length} Paket`;
+        renderList(filtered);
       }
 
       function renderList(items) {
@@ -649,7 +923,7 @@
 
         if (items.length === 0) {
           container.innerHTML =
-            '<div style="text-align:center; padding:30px; color:#555;">Tidak ada paket.</div>';
+            '<div style="text-align:center; padding:30px; color:#555;">Tidak ada paket yang cocok.</div>';
           return;
         }
 
@@ -661,126 +935,314 @@
           let hiddenClass = p.tampil ? "" : "hidden";
           let checked = p.tampil ? "checked" : "";
 
-          container.innerHTML += `
-                <div class="paket-card ${hiddenClass}">
-                    <div class="pc-top">
-                        <div class="paket-img">${imgHtml}</div>
-                        <div class="paket-info">
-                            <h4>${p.nama}</h4>
-                            <div class="toggle-row">
-                                <span>Tampil di Katalog</span>
-                                <label class="switch">
-                                    <input type="checkbox" ${checked} onchange="toggleTampil('${p.nama}', this.checked)">
-                                    <span class="slider"></span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="pc-actions">
-                        <button class="btn-act b-gold" onclick="bukaModalIsi('${p.nama}')"><i class="fas fa-list"></i> Isi Paket</button>
-                        <button class="btn-act" onclick="bukaModalFoto('${p.nama}')"><i class="fas fa-image"></i> Foto</button>
-                        <button class="btn-act b-red" onclick="hapusPaket('${p.nama}')"><i class="fas fa-trash"></i></button>
-                    </div>
-                </div>`;
-        });
-      }
+          const isUang =
+            p.nama.toLowerCase().includes("uang") || Number(p.targetUang) > 0;
+          let badgeType = isUang
+            ? `<span class="p-badge uang"><i class="fas fa-coins"></i> Paket Uang</span>`
+            : `<span class="p-badge barang"><i class="fas fa-gift"></i> ${p.jumlahItem || 0} Item Barang</span>`;
 
-      function filterPaket(q) {
-        const query = q.toLowerCase();
-        const filtered = allPaket.filter((p) =>
-          p.nama.toLowerCase().includes(query),
-        );
-        renderList(filtered);
+          let badgeTarget = "";
+          if (p.hargaSetor > 0 || p.targetTotal > 0) {
+            badgeTarget = `<span class="p-badge">${p.hargaSetor > 0 ? formatRp(p.hargaSetor) + "/setor" : ""} ${p.targetTotal > 0 ? "• " + p.targetTotal + "x" : ""}</span>`;
+          }
+
+          let finHtml = "";
+          if (!isUang && (p.totalModal > 0 || p.totalJual > 0)) {
+            let laba = (p.totalJual || 0) - (p.totalModal || 0);
+            finHtml = `
+              <div class="fin-strip">
+                <div><span>Modal Beli</span><b>${formatRp(p.totalModal)}</b></div>
+                <div><span>Harga Jual</span><b>${formatRp(p.totalJual)}</b></div>
+                <div class="profit"><span>Margin</span><b>${formatRp(laba)}</b></div>
+              </div>
+            `;
+          }
+
+          container.innerHTML += `
+            <div class="paket-card ${hiddenClass}">
+              <div class="pc-top">
+                <div class="paket-img" onclick="bukaModalFoto(${p._idx})" title="Ketuk untuk ubah foto">${imgHtml}</div>
+                <div class="paket-info">
+                  <h4>${escapeHtml(p.nama)}</h4>
+                  <div class="badge-row">
+                    ${badgeType}
+                    ${badgeTarget}
+                  </div>
+                  <div class="toggle-row">
+                    <span>Tampil di Katalog</span>
+                    <label class="switch">
+                      <input type="checkbox" ${checked} onchange="toggleTampil(${p._idx}, this.checked)">
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              ${finHtml}
+              
+              <div class="pc-actions">
+                <button class="btn-act b-gold" onclick="bukaModalPaket(${p._idx})"><i class="fas fa-edit"></i> Edit & Isi Paket</button>
+                <button class="btn-act b-blue" onclick="bukaModalPaket(${p._idx})" title="Edit Info Paket"><i class="fas fa-pen"></i></button>
+                <button class="btn-act" onclick="duplikatPaket(${p._idx})" title="Duplikat Paket"><i class="fas fa-copy"></i></button>
+                <button class="btn-act" onclick="bukaModalFoto(${p._idx})" title="Upload Foto"><i class="fas fa-image"></i></button>
+                <button class="btn-act b-red" onclick="hapusPaket(${p._idx})" title="Hapus Paket"><i class="fas fa-trash"></i></button>
+              </div>
+            </div>`;
+        });
       }
 
       function tutupModal(id) {
         document.getElementById(id).style.display = "none";
       }
 
-      // --- 1. FITUR TAMBAH, HAPUS, TOGGLE ---
-      function bukaModalAdd() {
-        document.getElementById("pNamaBaru").value = "";
-        document.getElementById("pTargetBaru").value = "";
-        document.getElementById("modalAdd").style.display = "flex";
+      function toggleBuilderByJenis() {
+        const jenis = document.getElementById("pJenis").value;
+        const isUang = jenis === "Uang Tunai";
+        document.getElementById("builderBarangWrap").style.display = isUang
+          ? "none"
+          : "block";
+        document.getElementById("targetUangWrap").style.display = isUang
+          ? "block"
+          : "none";
       }
 
-      async function simpanPaketBaru() {
-        const nama = document.getElementById("pNamaBaru").value.trim();
-        const targetUang = document.getElementById("pTargetBaru").value || 0;
+      // --- 1. MODAL TERPADU: TAMBAH & EDIT PAKET + ISI BARANG ---
+      async function bukaModalPaket(idx = -1) {
+        const isEdit = idx >= 0;
+        document.getElementById("pMode").value = isEdit ? "edit" : "add";
+        document.getElementById("mPaketTitle").innerHTML = isEdit
+          ? `<i class="fas fa-edit"></i> Edit Paket & Rincian Barang`
+          : `<i class="fas fa-box"></i> Tambah Paket Baru`;
+
+        const area = document.getElementById("isiArea");
+
+        if (isEdit) {
+          const p = allPaket[idx];
+          const detectedJenis =
+            p.jenis ||
+            (p.nama.toLowerCase().includes("mingguan")
+              ? "Mingguan"
+              : p.nama.toLowerCase().includes("uang")
+                ? "Uang Tunai"
+                : "Harian");
+
+          document.getElementById("pNamaLama").value = p.nama;
+          document.getElementById("pNama").value = p.nama;
+          document.getElementById("pJenis").value = detectedJenis;
+          document.getElementById("pHargaSetor").value = p.hargaSetor || "";
+          document.getElementById("pTargetTotal").value = p.targetTotal || "";
+          document.getElementById("pTargetBarang").value = p.targetBarang || "";
+          document.getElementById("pTargetUang").value = p.targetUang || "";
+
+          toggleBuilderByJenis();
+          document.getElementById("modalPaket").style.display = "flex";
+
+          if (detectedJenis !== "Uang Tunai") {
+            area.innerHTML =
+              '<div style="text-align:center; padding:18px; color:#888;"><i class="fas fa-spinner fa-spin"></i> Memuat rincian barang...</div>';
+            const dataIsi = await fetchData("getIsiPaketAdmin", {
+              namaPaket: p.nama,
+            });
+            renderIsiForm(dataIsi || []);
+          }
+        } else {
+          document.getElementById("pNamaLama").value = "";
+          document.getElementById("pNama").value = "";
+          document.getElementById("pJenis").value = "Harian";
+          document.getElementById("pHargaSetor").value = "";
+          document.getElementById("pTargetTotal").value = "";
+          document.getElementById("pTargetBarang").value = "";
+          document.getElementById("pTargetUang").value = "";
+
+          toggleBuilderByJenis();
+          renderIsiForm([]);
+          document.getElementById("modalPaket").style.display = "flex";
+        }
+      }
+
+      async function simpanPaket() {
+        const mode = document.getElementById("pMode").value;
+        const nama = document.getElementById("pNama").value.trim();
+        const jenis = document.getElementById("pJenis").value;
         if (!nama) return alert("Nama paket wajib diisi!");
-        const btn = document.getElementById("btnSimpanBaru");
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+
+        // Kumpulkan & validasi rincian barang jika bukan Paket Uang Tunai
+        let items = [];
+        let adaError = false;
+
+        if (jenis !== "Uang Tunai") {
+          const rows = document.querySelectorAll(".isi-row");
+          rows.forEach((r) => {
+            const nm = r.querySelector(".in-nama").value.trim();
+            const qt = Number(r.querySelector(".in-qty").value) || 0;
+            const st = r.querySelector(".in-sat").value.trim();
+
+            if (nm !== "") {
+              const isValid = masterBarang.some((b) => b.nama === nm);
+              if (!isValid) {
+                adaError = true;
+                r.querySelector(".in-nama").style.borderColor = "#ff6b81";
+              } else if (qt > 0) {
+                items.push({ namaBarang: nm, qty: qt, satuan: st });
+              }
+            }
+          });
+
+          if (adaError) {
+            alert(
+              "Gagal Simpan! Ada baris barang berwarna merah.\nBarang yang diketik TIDAK ADA di Master Barang.\nSilakan pilih dari daftar rekomendasi atau hapus baris tersebut.",
+            );
+            return;
+          }
+        }
+
+        const payload = {
+          nama: nama,
+          namaLama: document.getElementById("pNamaLama").value,
+          namaBaru: nama,
+          jenis: jenis,
+          hargaSetor: Number(document.getElementById("pHargaSetor").value) || 0,
+          targetTotal:
+            Number(document.getElementById("pTargetTotal").value) || 0,
+          targetBarang:
+            Number(document.getElementById("pTargetBarang").value) || 0,
+          targetUang:
+            jenis === "Uang Tunai"
+              ? Number(document.getElementById("pTargetUang").value) || 0
+              : 0,
+          items: items,
+        };
+
+        const btn = document.getElementById("btnSimpanPaket");
+        btn.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> Menyimpan Paket & Barang...';
         btn.disabled = true;
-        const res = await fetchData(
-          "tambahPaketAdmin",
-          { nama: nama, targetUang: targetUang },
-          "POST",
-        );
+
+        const action = mode === "edit" ? "editPaketAdmin" : "tambahPaketAdmin";
+        const res = await fetchData(action, payload, "POST");
+
         if (res && res.success) {
-          tutupModal("modalAdd");
+          tutupModal("modalPaket");
           load();
-        } else alert("Gagal menyimpan");
+        } else {
+          alert(res?.error || "Gagal menyimpan paket");
+        }
         btn.innerHTML = "SIMPAN PAKET";
         btn.disabled = false;
       }
 
-      async function hapusPaket(nama) {
+      async function duplikatPaket(idx) {
+        const p = allPaket[idx];
+        const namaBaru = prompt(
+          `Duplikat "${p.nama}" beserta seluruh isi barangnya.\nMasukkan nama paket baru:`,
+          p.nama + " (Copy)",
+        );
+        if (!namaBaru || !namaBaru.trim()) return;
+
+        const res = await fetchData(
+          "duplikatPaketAdmin",
+          { namaAsal: p.nama, namaBaru: namaBaru.trim() },
+          "POST",
+        );
+        if (res && res.success) {
+          alert("✅ Paket berhasil diduplikat!");
+          load();
+        } else {
+          alert(res?.error || "Gagal menduplikat paket");
+        }
+      }
+
+      async function hapusPaket(idx) {
+        const p = allPaket[idx];
         if (
           !confirm(
-            `Yakin MENGHAPUS paket ${nama}? (Isi paket juga akan terhapus)`,
+            `Yakin MENGHAPUS paket "${p.nama}"?\n(Seluruh rincian isi paket juga akan dihapus permanen)`,
           )
         )
           return;
-        const res = await fetchData("hapusPaketAdmin", { nama: nama }, "POST");
+        const res = await fetchData(
+          "hapusPaketAdmin",
+          { nama: p.nama },
+          "POST",
+        );
         if (res && res.success) load();
       }
 
-      async function toggleTampil(nama, isTampil) {
+      async function toggleTampil(idx, isTampil) {
+        const p = allPaket[idx];
         await fetchData(
           "togglePaketAdmin",
-          { nama: nama, tampil: isTampil },
+          { nama: p.nama, tampil: isTampil },
           "POST",
         );
-        load();
+        allPaket[idx].tampil = isTampil;
+        applyFilter();
       }
 
-      // --- 2. FITUR UPLOAD FOTO ---
-      function bukaModalFoto(namaPaket) {
-        activePaket = namaPaket;
-        document.getElementById("mNamaPaketFoto").innerText =
-          "Foto: " + namaPaket;
+      // --- 2. UPLOAD FOTO + AUTO COMPRESS CANVAS ---
+      function bukaModalFoto(idx) {
+        activePaketIndex = idx;
+        const p = allPaket[idx];
+        document.getElementById("mNamaPaketFoto").innerText = "Foto: " + p.nama;
         document.getElementById("fileInput").value = "";
         document.getElementById("previewImg").style.display = "none";
         document.getElementById("previewText").style.display = "block";
+        document.getElementById("compressInfo").innerText = "";
         document.getElementById("btnUploadFoto").disabled = true;
         document.getElementById("modalUpload").style.display = "flex";
       }
 
-      function previewImage(event) {
+      function previewAndCompressImage(event) {
         const file = event.target.files[0];
         if (!file) return;
-        if (file.size > 2 * 1024 * 1024) return alert("Maksimal gambar 2MB!");
-        fileMimeType = file.type;
+
         const reader = new FileReader();
         reader.onload = function (e) {
-          base64String = e.target.result;
-          document.getElementById("previewImg").src = base64String;
-          document.getElementById("previewImg").style.display = "block";
-          document.getElementById("previewText").style.display = "none";
-          document.getElementById("btnUploadFoto").disabled = false;
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement("canvas");
+            const MAX_SIZE = 800;
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height && width > MAX_SIZE) {
+              height *= MAX_SIZE / width;
+              width = MAX_SIZE;
+            } else if (height > MAX_SIZE) {
+              width *= MAX_SIZE / height;
+              height = MAX_SIZE;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+
+            fileMimeType = "image/jpeg";
+            base64String = canvas.toDataURL("image/jpeg", 0.78);
+
+            const kbSize = Math.round((base64String.length * 3) / 4 / 1024);
+            document.getElementById("compressInfo").innerText =
+              `Siap diupload (${Math.round(width)}x${Math.round(height)}px • ~${kbSize} KB)`;
+            document.getElementById("previewImg").src = base64String;
+            document.getElementById("previewImg").style.display = "block";
+            document.getElementById("previewText").style.display = "none";
+            document.getElementById("btnUploadFoto").disabled = false;
+          };
+          img.src = e.target.result;
         };
         reader.readAsDataURL(file);
       }
 
       async function uploadFoto() {
+        const p = allPaket[activePaketIndex];
         const btn = document.getElementById("btnUploadFoto");
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
         btn.disabled = true;
         const res = await fetchData(
           "updateFotoPaket",
           {
-            namaPaket: activePaket,
+            namaPaket: p.nama,
             base64: base64String,
             mimeType: fileMimeType,
           },
@@ -789,26 +1251,14 @@
         if (res && res.success) {
           tutupModal("modalUpload");
           load();
-        } else alert("Gagal mengupload foto.");
+        } else {
+          alert(res?.error || "Gagal mengupload foto.");
+        }
         btn.innerHTML = "SIMPAN FOTO";
         btn.disabled = false;
       }
 
-      // --- 3. FITUR RINCIAN ISI PAKET & KALKULATOR MODAL ---
-      async function bukaModalIsi(namaPaket) {
-        activePaket = namaPaket;
-        document.getElementById("mNamaPaketIsi").innerHTML =
-          `<i class="fas fa-box-open"></i> Isi: ${namaPaket}`;
-        document.getElementById("modalIsi").style.display = "flex";
-        document.getElementById("isiArea").innerHTML =
-          '<div style="text-align:center; padding:20px; color:#888;"><i class="fas fa-spinner fa-spin"></i> Memuat data...</div>';
-
-        const data = await fetchData("getIsiPaketAdmin", {
-          namaPaket: namaPaket,
-        });
-        renderIsiForm(data || []);
-      }
-
+      // --- 3. BUILDER RINCIAN ISI PAKET & CUSTOM AUTOCOMPLETE ---
       function renderIsiForm(items) {
         const area = document.getElementById("isiArea");
         area.innerHTML = "";
@@ -819,7 +1269,7 @@
             tambahBarisIsi(item.namaBarang, item.qty, item.satuan);
           });
         }
-        hitungTotalKalkulator(); // Hitung otomatis saat pertama kali dibuka
+        hitungTotalKalkulator();
       }
 
       function tambahBarisIsi(nama = "", qty = "1", sat = "") {
@@ -827,25 +1277,73 @@
         const row = document.createElement("div");
         row.className = "isi-row";
 
-        // Tambahkan oninput pada QTY untuk memicu kalkulator secara real-time
+        const isKnown = masterBarang.some((b) => b.nama === nama);
+        const borderStyle =
+          nama === "" ? "#444" : isKnown ? "#4ade80" : "#ff6b81";
+
         row.innerHTML = `
-                <input type="text" class="in-nama" placeholder="Pilih / Ketik Barang..." value="${nama}" list="dlMasterBarang" onchange="cekDanIsiSatuan(this)">
-                <input type="number" class="in-qty i-qty" placeholder="Qty" value="${qty}" min="1" oninput="hitungTotalKalkulator()">
-                <input type="text" class="in-sat i-sat" placeholder="Satuan" value="${sat}" readonly tabindex="-1">
-                <button class="btn-del-isi" onclick="hapusBaris(this)"><i class="fas fa-times-circle"></i></button>
-            `;
+          <div class="ac-wrap">
+            <input type="text" class="in-nama" style="border-color:${borderStyle}" placeholder="Ketik nama barang..." value="${escapeHtml(nama)}" oninput="filterAutocomplete(this)" onfocus="filterAutocomplete(this)" onblur="tutupAutocompleteDelay(this)">
+            <div class="ac-dropdown"></div>
+          </div>
+          <input type="number" class="in-qty i-qty" placeholder="Qty" value="${qty}" min="1" oninput="hitungTotalKalkulator()">
+          <input type="text" class="in-sat i-sat" placeholder="Sat" value="${escapeHtml(sat)}" readonly tabindex="-1">
+          <button type="button" class="btn-del-isi" onclick="hapusBaris(this)"><i class="fas fa-times-circle"></i></button>
+        `;
         area.appendChild(row);
+      }
+
+      function filterAutocomplete(inputEl) {
+        const val = inputEl.value.trim().toLowerCase();
+        const wrap = inputEl.parentElement;
+        const dd = wrap.querySelector(".ac-dropdown");
+
+        cekDanIsiSatuan(inputEl);
+
+        const matches = masterBarang
+          .filter((b) => b.nama.toLowerCase().includes(val))
+          .slice(0, 15);
+
+        if (matches.length === 0) {
+          dd.style.display = "none";
+          return;
+        }
+
+        dd.innerHTML = matches
+          .map(
+            (b) => `
+            <div class="ac-item" onmousedown="pilihBarangAc(this, '${escapeHtml(b.nama).replace(/'/g, "\\'")}')">
+              <b>${escapeHtml(b.nama)}</b>
+              <small>Modal: ${formatRp(b.hargaBeli)} | Jual: ${formatRp(b.hargaJual)} (${b.satuan})</small>
+            </div>`,
+          )
+          .join("");
+        dd.style.display = "block";
+      }
+
+      function pilihBarangAc(itemEl, namaBarang) {
+        const wrap = itemEl.closest(".ac-wrap");
+        const inputEl = wrap.querySelector(".in-nama");
+        inputEl.value = namaBarang;
+        wrap.querySelector(".ac-dropdown").style.display = "none";
+        cekDanIsiSatuan(inputEl);
+      }
+
+      function tutupAutocompleteDelay(inputEl) {
+        setTimeout(() => {
+          const dd = inputEl.parentElement.querySelector(".ac-dropdown");
+          if (dd) dd.style.display = "none";
+        }, 180);
       }
 
       function hapusBaris(btn) {
         btn.parentElement.remove();
-        hitungTotalKalkulator(); // Hitung ulang saat baris dihapus
+        hitungTotalKalkulator();
       }
 
-      // Fungsi ajaib untuk mengecek barang & otomatis mengisi satuan
       function cekDanIsiSatuan(inputElement) {
         const val = inputElement.value.trim();
-        const row = inputElement.parentElement;
+        const row = inputElement.closest(".isi-row");
         const satInput = row.querySelector(".in-sat");
 
         if (val === "") {
@@ -855,9 +1353,7 @@
           return;
         }
 
-        // Cari di MASTER_BARANG
         const barangDitemukan = masterBarang.find((b) => b.nama === val);
-
         if (barangDitemukan) {
           inputElement.style.borderColor = "#4ade80";
           satInput.value = barangDitemukan.satuan;
@@ -865,11 +1361,9 @@
           inputElement.style.borderColor = "#ff6b81";
           satInput.value = "";
         }
-
-        hitungTotalKalkulator(); // Pemicu kalkulator modal
+        hitungTotalKalkulator();
       }
 
-      // FUNGSI KALKULATOR MODAL & PROFIT
       function hitungTotalKalkulator() {
         let totalModal = 0;
         let totalJual = 0;
@@ -891,54 +1385,6 @@
         document.getElementById("sumProfit").innerText = formatRp(
           totalJual - totalModal,
         );
-      }
-
-      async function simpanIsiPaket() {
-        const rows = document.querySelectorAll(".isi-row");
-        let items = [];
-        let adaError = false;
-
-        rows.forEach((r) => {
-          const nm = r.querySelector(".in-nama").value.trim();
-          const qt = r.querySelector(".in-qty").value;
-          const st = r.querySelector(".in-sat").value.trim();
-
-          if (nm !== "") {
-            // Validasi ketat terakhir
-            const isValid = masterBarang.some((b) => b.nama === nm);
-            if (!isValid) {
-              adaError = true;
-              r.querySelector(".in-nama").style.borderColor = "#ff6b81";
-            } else {
-              items.push({ namaBarang: nm, qty: qt, satuan: st });
-            }
-          }
-        });
-
-        if (adaError) {
-          alert(
-            "Gagal Simpan! Ada kotak berwarna merah.\nBarang yang Anda ketik TIDAK ADA di Master Barang.\nSilakan hapus atau pilih dari daftar rekomendasi.",
-          );
-          return;
-        }
-
-        const btn = document.getElementById("btnSimpanIsi");
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
-        btn.disabled = true;
-
-        const res = await fetchData(
-          "simpanIsiPaketAdmin",
-          { namaPaket: activePaket, items: items },
-          "POST",
-        );
-
-        if (res && res.success) {
-          tutupModal("modalIsi");
-          alert("✅ Rincian barang berhasil disinkronkan dengan aman!");
-        } else alert("Gagal menyimpan rincian");
-
-        btn.innerHTML = "SIMPAN RINCIAN";
-        btn.disabled = false;
       }
 
       load();
