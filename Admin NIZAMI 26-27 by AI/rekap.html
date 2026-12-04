@@ -1151,7 +1151,8 @@
             class="btn-filter-status"
             onclick="setFilterStokLogistik('KURANG')"
           >
-            <i class="fas fa-exclamation-triangle"></i> Kurang <span id="cntStokKurang">(0)</span>
+            <i class="fas fa-exclamation-triangle"></i> Kurang
+            <span id="cntStokKurang">(0)</span>
           </button>
           <button
             type="button"
@@ -1159,7 +1160,8 @@
             class="btn-filter-status"
             onclick="setFilterStokLogistik('AMAN')"
           >
-            <i class="fas fa-check-circle"></i> Aman <span id="cntStokAman">(0)</span>
+            <i class="fas fa-check-circle"></i> Aman
+            <span id="cntStokAman">(0)</span>
           </button>
         </div>
 
@@ -1178,6 +1180,24 @@
             ><b id="lblTotalBarangLogistik">0</b> Item</span
           >
         </div>
+
+        <!-- RINGKASAN TOTAL BARANG & PESERTA SAAT FILTER PENCARIAN AKTIF -->
+        <div
+          id="infoRingkasanFilterLogistik"
+          style="
+            display: none;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px dashed var(--primary);
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: #eee;
+            justify-content: space-between;
+            align-items: center;
+          "
+        ></div>
+
         <div id="belanjaListLogistik"></div>
       </div>
     </div>
@@ -1868,7 +1888,7 @@
       let dataBelanjaGlobal = [];
       let dataRiwayatGudangGlobal = [];
       let dataFixBarangGlobal = []; // Data barang dari sheet FIX_BARANG
-let mapJumlahFixPeserta = {};
+      let mapJumlahFixPeserta = {};
 
       function formatUang(angka) {
         return new Intl.NumberFormat("id-ID", {
@@ -1966,7 +1986,7 @@ let mapJumlahFixPeserta = {};
             resFixList.list.forEach((id) => setSudahFixServer.add(String(id)));
           }
 
-         mapJumlahFixPeserta = {};
+          mapJumlahFixPeserta = {};
           if (
             resBelanjaFix &&
             resBelanjaFix.success &&
@@ -2173,9 +2193,7 @@ let mapJumlahFixPeserta = {};
             }
           }
 
-          return (
-            matchKey && matchMitra && matchPaket && matchFreq && matchBrg
-          );
+          return matchKey && matchMitra && matchPaket && matchFreq && matchBrg;
         });
       }
 
@@ -2379,7 +2397,7 @@ let mapJumlahFixPeserta = {};
                   };
                 });
                 renderBarangPeserta(id, pNama, pPaket);
-              perbaruiBadgeStatusPeserta(id);
+                perbaruiBadgeStatusPeserta(id);
               }
             } catch (e) {
               console.error(e);
@@ -2488,7 +2506,9 @@ let mapJumlahFixPeserta = {};
           );
           return { jenis: itemsChecked.length, qty: totalQty };
         }
-        let keyUpper = String(id || "").trim().toUpperCase();
+        let keyUpper = String(id || "")
+          .trim()
+          .toUpperCase();
         return mapJumlahFixPeserta[keyUpper] || { jenis: 0, qty: 0 };
       }
 
@@ -2505,7 +2525,9 @@ let mapJumlahFixPeserta = {};
         if (!wrapBadge) return;
 
         let infoJml = getRingkasanBarangTerpilih(id);
-        let keyUpper = String(id || "").trim().toUpperCase();
+        let keyUpper = String(id || "")
+          .trim()
+          .toUpperCase();
         mapJumlahFixPeserta[keyUpper] = infoJml;
 
         let isSudah = infoJml.jenis > 0 || setSudahFixServer.has(id);
@@ -3075,14 +3097,21 @@ let mapJumlahFixPeserta = {};
             (nilaiPerSetor > 0 ? ` @ ${formatUang(nilaiPerSetor)}` : "");
 
           // 1. Resep Paket
+          // 1. Resep Paket
           let resepList = resepPerPaket[p.paket] || [];
           resepList.forEach((r) => {
             let porsi = r.qty * rasio;
             if (porsi > 0) {
               let keyBrg = r.barang.trim();
               if (!keranjang[keyBrg])
-                keranjang[keyBrg] = { qty: 0, satuan: r.satuan, detail: [] };
+                keranjang[keyBrg] = {
+                  qty: 0,
+                  satuan: r.satuan,
+                  detail: [],
+                  pesertaSet: new Set(),
+                };
               keranjang[keyBrg].qty += porsi;
+              keranjang[keyBrg].pesertaSet.add(pid);
               keranjang[keyBrg].detail.push({
                 tipe: "Paket (Pro-Rata)",
                 nama_sumber: p.paket,
@@ -3103,8 +3132,14 @@ let mapJumlahFixPeserta = {};
               let keyBrg = c.barang.trim();
               let sat = c.satuan || "pcs";
               if (!keranjang[keyBrg])
-                keranjang[keyBrg] = { qty: 0, satuan: sat, detail: [] };
+                keranjang[keyBrg] = {
+                  qty: 0,
+                  satuan: sat,
+                  detail: [],
+                  pesertaSet: new Set(),
+                };
               keranjang[keyBrg].qty += porsi;
+              keranjang[keyBrg].pesertaSet.add(pid);
               keranjang[keyBrg].detail.push({
                 tipe: "Custom Order",
                 nama_sumber: `Custom: ${p.nama || p.id}`,
@@ -3171,6 +3206,7 @@ let mapJumlahFixPeserta = {};
         });
 
         // 3. Tambahkan Data dari Sheet FIX_BARANG (1x saja tanpa duplikasi)
+        // 3. Tambahkan Data dari Sheet FIX_BARANG (1x saja tanpa duplikasi)
         if (isGabungFix && dataFixBarangGlobal.length > 0) {
           let totalQtyFixDitimpa = 0;
           dataFixBarangGlobal.forEach((fb) => {
@@ -3178,7 +3214,12 @@ let mapJumlahFixPeserta = {};
               let keyBrg = fb.barang.trim();
               let sat = fb.satuan || "pcs";
               if (!keranjang[keyBrg]) {
-                keranjang[keyBrg] = { qty: 0, satuan: sat, detail: [] };
+                keranjang[keyBrg] = {
+                  qty: 0,
+                  satuan: sat,
+                  detail: [],
+                  pesertaSet: new Set(),
+                };
               }
               keranjang[keyBrg].qty += Number(fb.butuh);
               totalQtyFixDitimpa += Number(fb.butuh);
@@ -3192,6 +3233,13 @@ let mapJumlahFixPeserta = {};
                   let namaP = p.nama || p.id_peserta || "Peserta";
                   let mitraP = p.mitra || "-";
                   let qtyP = p.qty || 1;
+
+                  let pidFix = String(p.id_peserta || p.nama || "")
+                    .trim()
+                    .toUpperCase();
+                  if (pidFix) {
+                    keranjang[keyBrg].pesertaSet.add(pidFix);
+                  }
 
                   let keyId = String(p.id_peserta || "")
                     .trim()
@@ -3246,9 +3294,16 @@ let mapJumlahFixPeserta = {};
           let ready = Math.max(0, masuk - keluar);
           let kurang = Math.max(0, butuh - ready);
           let fotoBrg = masterDataLogistik.foto_barang[key] || "";
+          let jmlPeserta =
+            keranjang[key].pesertaSet && keranjang[key].pesertaSet.size > 0
+              ? keranjang[key].pesertaSet.size
+              : keranjang[key].detail.length;
+
           listBelanjaFinalLogistik.push({
             barang: key,
             total: butuh,
+            jmlPeserta: jmlPeserta,
+            pesertaIds: Array.from(keranjang[key].pesertaSet || []),
             satuan: keranjang[key].satuan,
             masuk,
             keluar,
@@ -3374,6 +3429,28 @@ let mapJumlahFixPeserta = {};
           return true;
         });
 
+        // Update ringkasan total Pcs barang & total peserta unik saat pencarian aktif
+        const boxRingkasan = document.getElementById(
+          "infoRingkasanFilterLogistik",
+        );
+        if (boxRingkasan) {
+          if (query.trim() !== "" && barangTampil.length > 0) {
+            let totalQtyTampil = 0;
+            let setPesertaTampil = new Set();
+            barangTampil.forEach((b) => {
+              totalQtyTampil += Number(b.total) || 0;
+              (b.pesertaIds || []).forEach((pid) => setPesertaTampil.add(pid));
+            });
+            boxRingkasan.style.display = "flex";
+            boxRingkasan.innerHTML = `
+              <span><i class="fas fa-filter" style="color:var(--primary);"></i> Hasil Filter:</span>
+              <b><span style="color:var(--primary);">${totalQtyTampil} Pcs</span> barang dari <span style="color:var(--success);">${setPesertaTampil.size} Peserta</span></b>
+            `;
+          } else {
+            boxRingkasan.style.display = "none";
+          }
+        }
+
         document.getElementById("lblTotalBarangLogistik").innerText =
           barangTampil.length;
         document.getElementById("estimasiBiaya").innerText =
@@ -3403,7 +3480,7 @@ let mapJumlahFixPeserta = {};
        style="padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;">
     <div style="flex:1; padding-right:8px;">
       <h4 class="item-name">${b.barang}</h4>
-      <div style="font-size: 0.75rem; color: #888;">Target: <b style="color: #fff;">${b.total}</b> ${b.satuan} | Stok: <b style="color:var(--primary);">${b.ready}</b></div>
+      <div style="font-size: 0.75rem; color: #888;">Target: <b style="color: #fff;">${b.total}</b> ${b.satuan} dari <b style="color: var(--primary);">${b.jmlPeserta}</b> Peserta | Stok: <b style="color:var(--primary);">${b.ready}</b></div>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">${statusBdg}<i class="fas fa-chevron-down" style="color: #666; font-size: 0.85rem; transition: 0.3s;"></i></div>
   </div>
@@ -3412,7 +3489,7 @@ let mapJumlahFixPeserta = {};
       <div style="width: 70px; height: 70px; flex-shrink: 0; background: #111; border: 1px solid #333; border-radius: 8px; display: flex; justify-content: center; align-items: center;">${imgTag}</div>
       <div style="flex: 1;">
         <div class="item-details" style="margin-bottom: 6px;">
-          <span onclick="event.stopPropagation(); bukaDetailItem('${strNamaEscaped}')" style="cursor:pointer; color:var(--primary); border-color:var(--primary);"><i class="fas fa-users"></i> Rincian Peserta</span>
+          <span onclick="event.stopPropagation(); bukaDetailItem('${strNamaEscaped}')" style="cursor:pointer; color:var(--primary); border-color:var(--primary);"><i class="fas fa-users"></i> Rincian Peserta (${b.jmlPeserta})</span>
           <span>Masuk: <b id="lbl_masuk_${index}">${b.masuk}</b></span>
           <span>Keluar: ${b.keluar}</span>
         </div>
@@ -3431,7 +3508,6 @@ let mapJumlahFixPeserta = {};
         });
         container.innerHTML = htmlBuffer;
       }
-      
       function kalkulasiRealtimeLogistik(
         idx,
         target,
@@ -3551,20 +3627,19 @@ let mapJumlahFixPeserta = {};
       <div style="background:#1e1e1e; margin-bottom:10px; border-radius:8px; border:1px solid #333; overflow:hidden;">
         <div onclick="let body = this.nextElementSibling; if(body.style.display==='none'){body.style.display='block';}else{body.style.display='none';}" style="padding:10px 12px; cursor:pointer; background:#222; display:flex; justify-content:space-between;">
           <b style="color:var(--primary); font-size:0.88rem;">📦 ${sumber}</b>
-          <span style="font-size:0.8rem; color:#fff;">Total: ${Number(grup.total_porsi.toFixed(2))} ${b.satuan}</span>
+          <span style="font-size:0.8rem; color:#fff;">Total: ${Number(grup.total_porsi.toFixed(2))} ${b.satuan} <span style="color:#aaa;">(${grup.list.length} Peserta)</span></span>
         </div>
         <div style="display:none; padding:10px; background:#151515;">${rincianHtml}</div>
       </div>`;
         }
         document.getElementById("modalDetailTitle").innerText = namaBarang;
         document.getElementById("modalDetailBody").innerHTML = html;
-        document.getElementById("modalDetailTarget").innerText =
-          `Target: ${b.total} ${b.satuan}`;
+        document.getElementById("modalDetailTarget").innerHTML =
+          `Target: <span style="color:#fff;">${b.total} ${b.satuan}</span> dari <span style="color:var(--primary);">${b.jmlPeserta} Peserta</span>`;
         document.getElementById("modalDetailKurang").innerText =
           b.kurang > 0 ? "Kurang " + b.kurang : "Lengkap";
         document.getElementById("modalDetail").style.display = "flex";
       }
-
       function bukaDetailPaket(namaPaket) {
         let pesertaPaket = pesertaLolosGlobal.filter(
           (p) => p.paket === namaPaket,
@@ -3846,7 +3921,7 @@ let mapJumlahFixPeserta = {};
         }
       }
 
-     function filterBarangCatatan() {
+      function filterBarangCatatan() {
         const q = (document.getElementById("cariBarangCatatan").value || "")
           .toLowerCase()
           .trim();
@@ -4053,12 +4128,16 @@ let mapJumlahFixPeserta = {};
         document.getElementById("catatanListContainer").innerHTML =
           listHTML ||
           `<div style="color:#666; font-size:0.78rem; text-align:center; padding:15px;">Belum ada belanja barang.</div>`;
-const elKasLainHeader = document.getElementById("lblTotalKasLainHeader");
+        const elKasLainHeader = document.getElementById(
+          "lblTotalKasLainHeader",
+        );
         if (elKasLainHeader) {
           elKasLainHeader.innerText = formatUang(totalKasLain);
         }
 
-        const elBelanjaCatatan = document.getElementById("lblTotalBelanjaCatatan");
+        const elBelanjaCatatan = document.getElementById(
+          "lblTotalBelanjaCatatan",
+        );
         if (elBelanjaCatatan) {
           elBelanjaCatatan.innerText = formatUang(totalTerpakaiBarang);
         }
