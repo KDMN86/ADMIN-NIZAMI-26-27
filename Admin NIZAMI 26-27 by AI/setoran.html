@@ -205,12 +205,40 @@
       .card-body {
         display: flex;
         justify-content: space-between;
-        align-items: flex-end;
+        align-items: stretch;
+        gap: 10px;
       }
       .p-stats {
         display: flex;
         flex-direction: column;
+        justify-content: space-between;
         gap: 3px;
+      }
+      .card-right-col {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-end;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      /* --- LIVE PREVIEW KALKULASI SETORAN (SAMPING KANAN) --- */
+      .live-calc-box {
+        padding: 6px 10px;
+        background: rgba(255, 215, 0, 0.08);
+        border: 1px dashed rgba(255, 215, 0, 0.45);
+        border-radius: 8px;
+        font-size: 0.74rem;
+        line-height: 1.45;
+        color: #e0e0e0;
+        text-align: right;
+        display: none;
+      }
+      .live-calc-box.show {
+        display: block;
+      }
+      .live-calc-box b {
+        color: var(--primary);
       }
       .p-detail {
         font-size: 0.8rem;
@@ -1000,6 +1028,45 @@
         `;
       }
 
+      // Helper menghitung tanggal kalender berdasarkan urutan setoran ke-N
+      function getTanggalSetoranKe(p, ke) {
+        if (!ke || ke <= 0) return "Belum ada";
+        const isMingguan = (p.paket || "").toLowerCase().includes("mingguan");
+        let tgl = new Date(TANGGAL_MULAI_PROGRAM.getTime());
+        let kelipatanHari = isMingguan ? 7 : 1;
+        tgl.setDate(tgl.getDate() + (ke - 1) * kelipatanHari);
+
+        return tgl.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function hitungInfoKalender(p, qty) {
+        const pNama = (p.paket || "").toLowerCase();
+        const isMingguan = pNama.includes("mingguan");
+        const targetTotal = p.target_total || (isMingguan ? 40 : 330);
+
+        const posisiBaru = p.freq + qty;
+        const sisa = Math.max(0, targetTotal - posisiBaru);
+        const subtotal = qty * (p.harga || 0);
+        const tglFormatted = getTanggalSetoranKe(p, posisiBaru);
+
+        const rpFormatted = new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        }).format(subtotal);
+
+        const teksSisa = sisa === 0 ? "LUNAS ✅" : `Sisa ${sisa}x`;
+
+        return `
+          <div>💰 Total: <b>${rpFormatted}</b> (${teksSisa})</div>
+          <div>📅 Ceklis s/d: <b>Ke-${posisiBaru} (${tglFormatted})</b></div>
+        `;
+      }
+
       function renderList(dataArr) {
         const container = document.getElementById("containerList");
         container.innerHTML = "";
@@ -1036,6 +1103,12 @@
             ? `<span class="badge" style="background:#4CAF50; color:white; border:none; padding:2px 6px;">No: ${p.no_anggota}</span>`
             : "";
 
+          // Tanggal setoran sebelumnya
+          let teksSetoranSebelumnya =
+            p.freq > 0
+              ? `${p.freq}x <span style="color:#ffd700;">(${getTanggalSetoranKe(p, p.freq)})</span>`
+              : `0x <span style="color:#777;">(Belum setor)</span>`;
+
           let liveInfoHtml = qty > 0 ? hitungInfoKalender(p, qty) : "";
           let liveShowClass = qty > 0 ? "show" : "";
 
@@ -1056,15 +1129,17 @@
                 <div class="card-body">
                     <div class="p-stats">
                         <span class="p-detail" style="color:var(--primary); font-weight:600;">${p.paket}</span>
-                        <span class="p-detail">Setoran Sebelumnya: <b style="color:#fff;">${p.freq}x</b></span>
+                        <span class="p-detail">Setoran Sebelumnya: <b style="color:#fff;">${teksSetoranSebelumnya}</b></span>
                         <span class="p-price">${displayHarga} <small style="color:#aaa; font-weight:normal;">/setoran</small></span>
                         ${infoSaldo}
-                        <div class="live-calc-box ${liveShowClass}" id="live-info-${p.id}">${liveInfoHtml}</div>
                     </div>
-                    <div class="counter-box">
-                        <button class="btn-qty" onclick="updateQty('${p.id}', -1)">-</button>
-                        <input type="number" class="input-qty" id="qty-${p.id}" value="${qty}" oninput="manualInput('${p.id}', this.value)">
-                        <button class="btn-qty" onclick="updateQty('${p.id}', 1)">+</button>
+                    <div class="card-right-col">
+                        <div class="live-calc-box ${liveShowClass}" id="live-info-${p.id}">${liveInfoHtml}</div>
+                        <div class="counter-box">
+                            <button class="btn-qty" onclick="updateQty('${p.id}', -1)">-</button>
+                            <input type="number" class="input-qty" id="qty-${p.id}" value="${qty}" oninput="manualInput('${p.id}', this.value)">
+                            <button class="btn-qty" onclick="updateQty('${p.id}', 1)">+</button>
+                        </div>
                     </div>
                 </div>
             </div>`;
