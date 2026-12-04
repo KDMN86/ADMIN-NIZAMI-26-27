@@ -484,6 +484,24 @@
       .mitra-option:last-child {
         border-bottom: none;
       }
+      /* --- LIVE PREVIEW KALKULASI SETORAN --- */
+      .live-calc-box {
+        margin-top: 6px;
+        padding: 8px 10px;
+        background: rgba(255, 215, 0, 0.08);
+        border: 1px dashed rgba(255, 215, 0, 0.4);
+        border-radius: 8px;
+        font-size: 0.78rem;
+        line-height: 1.5;
+        color: #e0e0e0;
+        display: none;
+      }
+      .live-calc-box.show {
+        display: block;
+      }
+      .live-calc-box b {
+        color: var(--primary);
+      }
     </style>
   </head>
   <body>
@@ -942,6 +960,46 @@
         renderList(hasilFilter);
       }
 
+      // Sesuaikan tanggal awal setoran ke-1 (Format: Tahun, Bulan-1, Tanggal)
+      // Catatan: Bulan di JavaScript dimulai dari 0 (0=Jan, 1=Feb, 2=Mar, 3=Apr, dst)
+      const TANGGAL_MULAI_PROGRAM = new Date(2026, 3, 1); // Contoh: 16 Maret 2026
+
+      function hitungInfoKalender(p, qty) {
+        const pNama = (p.paket || "").toLowerCase();
+        const isMingguan = pNama.includes("mingguan");
+        const targetTotal = p.target_total || (isMingguan ? 40 : 330);
+
+        const posisiBaru = p.freq + qty;
+        const sisa = Math.max(0, targetTotal - posisiBaru);
+        const subtotal = qty * (p.harga || 0);
+
+        // Hitung tanggal sesuai urutan ke-posisiBaru
+        let tglTarget = new Date(TANGGAL_MULAI_PROGRAM.getTime());
+        let kelipatanHari = isMingguan ? 7 : 1;
+        tglTarget.setDate(
+          tglTarget.getDate() + (posisiBaru - 1) * kelipatanHari,
+        );
+
+        const tglFormatted = tglTarget.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+
+        const rpFormatted = new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        }).format(subtotal);
+
+        const teksSisa = sisa === 0 ? "LUNAS ✅" : `Sisa ${sisa}x`;
+
+        return `
+          <div>💰 Total: <b>${rpFormatted}</b> (${teksSisa})</div>
+          <div>📅 Ceklis sampai: <b>Ke-${posisiBaru} (${tglFormatted})</b></div>
+        `;
+      }
+
       function renderList(dataArr) {
         const container = document.getElementById("containerList");
         container.innerHTML = "";
@@ -978,6 +1036,9 @@
             ? `<span class="badge" style="background:#4CAF50; color:white; border:none; padding:2px 6px;">No: ${p.no_anggota}</span>`
             : "";
 
+          let liveInfoHtml = qty > 0 ? hitungInfoKalender(p, qty) : "";
+          let liveShowClass = qty > 0 ? "show" : "";
+
           html += `
             <div class="card ${activeClass}" id="card-${p.id}">
                 <div class="card-header">
@@ -998,6 +1059,7 @@
                         <span class="p-detail">Setoran Sebelumnya: <b style="color:#fff;">${p.freq}x</b></span>
                         <span class="p-price">${displayHarga} <small style="color:#aaa; font-weight:normal;">/setoran</small></span>
                         ${infoSaldo}
+                        <div class="live-calc-box ${liveShowClass}" id="live-info-${p.id}">${liveInfoHtml}</div>
                     </div>
                     <div class="counter-box">
                         <button class="btn-qty" onclick="updateQty('${p.id}', -1)">-</button>
@@ -1026,6 +1088,7 @@
 
       function updateCartLogic(id, val) {
         const card = document.getElementById(`card-${id}`);
+        const liveBox = document.getElementById(`live-info-${id}`);
         let pData = semuaPeserta.find((p) => p.id === id);
 
         if (!pData) return;
@@ -1033,13 +1096,20 @@
         if (val > 0) {
           cart[id] = { qty: val, data: pData };
           if (card) card.classList.add("active");
+          if (liveBox) {
+            liveBox.innerHTML = hitungInfoKalender(pData, val);
+            liveBox.classList.add("show");
+          }
         } else {
           delete cart[id];
           if (card) card.classList.remove("active");
+          if (liveBox) {
+            liveBox.innerHTML = "";
+            liveBox.classList.remove("show");
+          }
         }
         updateSummary();
       }
-
       function updateSummary() {
         let count = 0,
           total = 0;
@@ -1290,7 +1360,8 @@
 
           // Hitung posisi baru dan sisa setoran
           let posisiBaru = p.freq + item.qty;
-          let targetSetor = p.target_total || (pNama.includes("mingguan") ? 40 : 330);
+          let targetSetor =
+            p.target_total || (pNama.includes("mingguan") ? 40 : 330);
           let sisaSetor = Math.max(0, targetSetor - posisiBaru);
           let teksSisa = sisaSetor === 0 ? "LUNAS ✅" : `${sisaSetor}x lagi`;
 
