@@ -1576,6 +1576,51 @@
             <span id="modalDetailTarget"></span>
             <span id="modalDetailKurang"></span>
           </div>
+
+          <!-- BAR TOMBOL URUTAN NILAI -->
+          <div
+            id="modalDetailSortBar"
+            style="
+              display: none;
+              margin-top: 10px;
+              padding-top: 10px;
+              border-top: 1px dashed #333;
+              align-items: center;
+              justify-content: space-between;
+              gap: 8px;
+            "
+          >
+            <span style="font-size: 0.75rem; color: #aaa; font-weight: bold">
+              <i class="fas fa-sort"></i> Urutkan Nilai:
+            </span>
+            <div
+              style="
+                display: flex;
+                gap: 6px;
+                flex: 1;
+                justify-content: flex-end;
+              "
+            >
+              <button
+                type="button"
+                id="btnSortDetailDesc"
+                class="btn-filter-status active"
+                onclick="setSortDetailItem('DESC')"
+                style="padding: 5px 10px; font-size: 0.74rem; flex: unset"
+              >
+                <i class="fas fa-sort-amount-down"></i> Terbesar
+              </button>
+              <button
+                type="button"
+                id="btnSortDetailAsc"
+                class="btn-filter-status"
+                onclick="setSortDetailItem('ASC')"
+                style="padding: 5px 10px; font-size: 0.74rem; flex: unset"
+              >
+                <i class="fas fa-sort-amount-up"></i> Terkecil
+              </button>
+            </div>
+          </div>
         </div>
         <div class="m-body" id="modalDetailBody"></div>
       </div>
@@ -3075,6 +3120,79 @@
           customPerPeserta[pid].push(c);
         });
 
+        // Peta Informasi Lengkap Peserta (Paket, Setoran, Target Barang & Total Setoran)
+        let mapPesertaInfo = {};
+        if (masterDataLogistik.peserta) {
+          masterDataLogistik.peserta.forEach((p) => {
+            let idKey = String(p.id || "")
+              .trim()
+              .toLowerCase();
+            let namaKey = String(p.nama || "")
+              .trim()
+              .toLowerCase();
+
+            let pMan = dataPesertaManual.find(
+              (m) =>
+                String(m.id || "")
+                  .trim()
+                  .toLowerCase() === idKey ||
+                String(m.nama || "")
+                  .trim()
+                  .toLowerCase() === namaKey,
+            );
+
+            let info = {
+              mitra: p.mitra || (pMan ? pMan.mitra : "-"),
+              paket: p.paket || (pMan ? pMan.paket : ""),
+              freq:
+                Number(p.setoran_masuk) || (pMan ? Number(pMan.freq) || 0 : 0),
+              nilai_setor: pMan ? Number(pMan.nilai_setoran) || 0 : 0,
+              target_barang: Number(p.target_barang) || 0,
+              total_setoran:
+                Number(
+                  p.total_setoran ||
+                    p.target_total ||
+                    p.target_setoran ||
+                    p.target_setor ||
+                    p.max_setoran ||
+                    p.durasi,
+                ) || 0,
+            };
+
+            if (idKey) mapPesertaInfo[idKey] = info;
+            if (namaKey) mapPesertaInfo[namaKey] = info;
+          });
+        }
+
+        dataPesertaManual.forEach((p) => {
+          let idKey = String(p.id || "")
+            .trim()
+            .toLowerCase();
+          let namaKey = String(p.nama || "")
+            .trim()
+            .toLowerCase();
+          if (idKey && !mapPesertaInfo[idKey]) {
+            mapPesertaInfo[idKey] = {
+              mitra: p.mitra || "-",
+              paket: p.paket || "",
+              freq: Number(p.freq) || 0,
+              nilai_setor: Number(p.nilai_setoran) || 0,
+              target_barang: 0,
+              total_setoran: 0,
+            };
+          }
+          if (namaKey && !mapPesertaInfo[namaKey]) {
+            mapPesertaInfo[namaKey] = {
+              mitra: p.mitra || "-",
+              paket: p.paket || "",
+              freq: Number(p.freq) || 0,
+              nilai_setor: Number(p.nilai_setoran) || 0,
+              target_barang: 0,
+              total_setoran: 0,
+            };
+          }
+        });
+
         pesertaLolos.forEach((p) => {
           let pid = String(p.id).trim().toUpperCase();
 
@@ -3096,7 +3214,17 @@
             `Setor: ${totalSetor}x` +
             (nilaiPerSetor > 0 ? ` @ ${formatUang(nilaiPerSetor)}` : "");
 
-          // 1. Resep Paket
+          let targetBrg = Number(p.target_barang) || 0;
+          let totalSetorPaket =
+            Number(
+              p.total_setoran ||
+                p.target_total ||
+                p.target_setoran ||
+                p.target_setor ||
+                p.max_setoran ||
+                p.durasi,
+            ) || 0;
+
           // 1. Resep Paket
           let resepList = resepPerPaket[p.paket] || [];
           resepList.forEach((r) => {
@@ -3119,6 +3247,15 @@
                 list_peserta: [
                   `${p.nama || p.id} (Mitra: ${p.mitra || "-"}, ${infoSetoranStr})`,
                 ],
+                pesertaObj: {
+                  nama: p.nama || p.id,
+                  mitra: p.mitra || "-",
+                  freq: totalSetor,
+                  paket: p.paket || "",
+                  targetBarang: targetBrg,
+                  totalSetoran: totalSetorPaket,
+                  isCustom: false,
+                },
                 subtotal: porsi,
               });
             }
@@ -3147,65 +3284,21 @@
                 list_peserta: [
                   `${p.nama || p.id} (Mitra: ${p.mitra || "-"}, Custom Order, ${infoSetoranStr})`,
                 ],
+                pesertaObj: {
+                  nama: p.nama || p.id,
+                  mitra: p.mitra || "-",
+                  freq: totalSetor,
+                  paket: p.paket || "",
+                  targetBarang: targetBrg,
+                  totalSetoran: totalSetorPaket,
+                  isCustom: true,
+                },
                 subtotal: porsi,
               });
             }
           });
         });
 
-        // Peta Informasi Setoran Peserta
-        let mapPesertaInfo = {};
-        if (masterDataLogistik.peserta) {
-          masterDataLogistik.peserta.forEach((p) => {
-            let idKey = String(p.id || "")
-              .trim()
-              .toLowerCase();
-            let namaKey = String(p.nama || "")
-              .trim()
-              .toLowerCase();
-
-            let pMan = dataPesertaManual.find(
-              (m) =>
-                String(m.id || "")
-                  .trim()
-                  .toLowerCase() === idKey ||
-                String(m.nama || "")
-                  .trim()
-                  .toLowerCase() === namaKey,
-            );
-
-            let info = {
-              freq: p.setoran_masuk || (pMan ? pMan.freq : 0),
-              nilai_setor: pMan ? pMan.nilai_setoran || 0 : 0,
-            };
-
-            if (idKey) mapPesertaInfo[idKey] = info;
-            if (namaKey) mapPesertaInfo[namaKey] = info;
-          });
-        }
-
-        dataPesertaManual.forEach((p) => {
-          let idKey = String(p.id || "")
-            .trim()
-            .toLowerCase();
-          let namaKey = String(p.nama || "")
-            .trim()
-            .toLowerCase();
-          if (idKey && !mapPesertaInfo[idKey]) {
-            mapPesertaInfo[idKey] = {
-              freq: p.freq || 0,
-              nilai_setor: p.nilai_setoran || 0,
-            };
-          }
-          if (namaKey && !mapPesertaInfo[namaKey]) {
-            mapPesertaInfo[namaKey] = {
-              freq: p.freq || 0,
-              nilai_setor: p.nilai_setoran || 0,
-            };
-          }
-        });
-
-        // 3. Tambahkan Data dari Sheet FIX_BARANG (1x saja tanpa duplikasi)
         // 3. Tambahkan Data dari Sheet FIX_BARANG (1x saja tanpa duplikasi)
         if (isGabungFix && dataFixBarangGlobal.length > 0) {
           let totalQtyFixDitimpa = 0;
@@ -3248,7 +3341,13 @@
                     .trim()
                     .toLowerCase();
                   let infoP = mapPesertaInfo[keyId] ||
-                    mapPesertaInfo[keyNama] || { freq: 0, nilai_setor: 0 };
+                    mapPesertaInfo[keyNama] || {
+                      freq: 0,
+                      nilai_setor: 0,
+                      paket: "",
+                      target_barang: 0,
+                      total_setoran: 0,
+                    };
 
                   let infoSetoranStr =
                     `Setor: ${infoP.freq}x` +
@@ -3263,6 +3362,15 @@
                     list_peserta: [
                       `${namaP} (Mitra: ${mitraP}, ${infoSetoranStr})`,
                     ],
+                    pesertaObj: {
+                      nama: namaP,
+                      mitra: mitraP,
+                      freq: infoP.freq || 0,
+                      paket: infoP.paket || "",
+                      targetBarang: infoP.target_barang || 0,
+                      totalSetoran: infoP.total_setoran || 0,
+                      isCustom: false,
+                    },
                     subtotal: Number(qtyP),
                   });
                 });
@@ -3318,6 +3426,7 @@
         renderStatsUiLogistik(pesertaLolos.length, countPaket);
         renderListLogistikLokal();
       }
+
       /* ===================================================================
    TOGGLE DROPDOWN STATS PAKET LOGISTIK
    =================================================================== */
@@ -3599,9 +3708,66 @@
       /* ===================================================================
    DRILL-DOWN SUB-MODAL LOGISTIK
    =================================================================== */
-      function bukaDetailItem(namaBarang) {
+      let currentDetailItemNama = "";
+      let sortDetailItemOrder = "DESC"; // Default: dari nilai terbesar
+
+      function setSortDetailItem(order) {
+        sortDetailItemOrder = order;
+        const btnDesc = document.getElementById("btnSortDetailDesc");
+        const btnAsc = document.getElementById("btnSortDetailAsc");
+        if (btnDesc) btnDesc.classList.toggle("active", order === "DESC");
+        if (btnAsc) btnAsc.classList.toggle("active", order === "ASC");
+
+        if (currentDetailItemNama) {
+          bukaDetailItem(currentDetailItemNama, true);
+        }
+      }
+
+      function parseInfoPesertaDetail(rawInfo) {
+        let teks = String(rawInfo || "").trim();
+        let idxMitra = teks.indexOf(" (Mitra:");
+        if (idxMitra === -1) {
+          return { nama: teks, mitra: "", setor: "", isCustom: false };
+        }
+
+        let nama = teks.substring(0, idxMitra).trim();
+        let meta = teks.substring(
+          idxMitra + 2,
+          teks.endsWith(")") ? teks.length - 1 : teks.length,
+        );
+        let mitra = "";
+        let setor = "";
+        let isCustom = false;
+
+        meta.split(", ").forEach((bagian) => {
+          if (bagian.startsWith("Mitra:")) {
+            mitra = bagian.replace("Mitra:", "").trim();
+          } else if (bagian.startsWith("Setor:")) {
+            setor = bagian.replace("Setor:", "").trim();
+          } else if (bagian.toLowerCase().includes("custom")) {
+            isCustom = true;
+          }
+        });
+
+        return { nama, mitra, setor, isCustom };
+      }
+
+      function bukaDetailItem(namaBarang, preserveAccordion = false) {
         let b = listBelanjaFinalLogistik.find((x) => x.barang === namaBarang);
         if (!b) return;
+
+        currentDetailItemNama = namaBarang;
+
+        let terbukaSet = new Set();
+        if (preserveAccordion) {
+          document.querySelectorAll(".detail-paket-group").forEach((el) => {
+            const body = el.querySelector(".detail-paket-body");
+            if (body && body.style.display === "block") {
+              terbukaSet.add(el.getAttribute("data-sumber"));
+            }
+          });
+        }
+
         let grupDetail = {};
         b.detail.forEach((d) => {
           let key = d.nama_sumber;
@@ -3609,29 +3775,112 @@
           grupDetail[key].total_porsi += d.subtotal;
           grupDetail[key].list.push({
             infoPeserta: d.list_peserta[0],
-            porsi: d.qty_satuan,
+            pesertaObj: d.pesertaObj || null,
+            porsi: Number(d.qty_satuan) || 0,
           });
         });
+
+        let entriesGrup = Object.entries(grupDetail).sort((a, bGrup) => {
+          return sortDetailItemOrder === "ASC"
+            ? a[1].total_porsi - bGrup[1].total_porsi
+            : bGrup[1].total_porsi - a[1].total_porsi;
+        });
+
         let html = ``;
-        for (let sumber in grupDetail) {
-          let grup = grupDetail[sumber];
+        entriesGrup.forEach(([sumber, grup], idxGrup) => {
+          grup.list.sort((a, bItem) => {
+            return sortDetailItemOrder === "ASC"
+              ? a.porsi - bItem.porsi
+              : bItem.porsi - a.porsi;
+          });
+
           let rincianHtml = grup.list
-            .map(
-              (p) => `
-      <div style="display:flex; justify-content:space-between; background:#111; padding:8px 10px; border-radius:6px; border:1px solid #2a2a2a; margin-bottom:4px; font-size:0.78rem;">
-        <span style="color:#aaa;">${p.infoPeserta}</span><b style="color:var(--primary);">${p.porsi} ${b.satuan}</b>
-      </div>`,
-            )
-            .join("");
-          html += `
-      <div style="background:#1e1e1e; margin-bottom:10px; border-radius:8px; border:1px solid #333; overflow:hidden;">
-        <div onclick="let body = this.nextElementSibling; if(body.style.display==='none'){body.style.display='block';}else{body.style.display='none';}" style="padding:10px 12px; cursor:pointer; background:#222; display:flex; justify-content:space-between;">
-          <b style="color:var(--primary); font-size:0.88rem;">📦 ${sumber}</b>
-          <span style="font-size:0.8rem; color:#fff;">Total: ${Number(grup.total_porsi.toFixed(2))} ${b.satuan} <span style="color:#aaa;">(${grup.list.length} Peserta)</span></span>
+            .map((p) => {
+              let dataP = p.pesertaObj;
+              if (!dataP) {
+                let parsed = parseInfoPesertaDetail(p.infoPeserta);
+                dataP = {
+                  nama: parsed.nama,
+                  mitra: parsed.mitra,
+                  freq: parseInt(parsed.setor) || 0,
+                  paket: "",
+                  targetBarang: 0,
+                  totalSetoran: 0,
+                  isCustom: parsed.isCustom,
+                };
+              }
+
+              let isNolSetor = Number(dataP.freq) === 0;
+
+              let badgeMitra = dataP.mitra
+                ? `<span style="background:#1e1e1e; color:#ccc; border:1px solid #383838; padding:1px 6px; border-radius:4px; font-size:0.68rem; white-space:nowrap;">
+                    <i class="fas fa-user-tag" style="color:var(--primary); margin-right:3px;"></i>${dataP.mitra}
+                   </span>`
+                : "";
+
+              let badgeSetor = `<span style="background:${isNolSetor ? "rgba(255,77,77,0.12)" : "rgba(74,222,128,0.12)"}; color:${isNolSetor ? "var(--danger)" : "var(--success)"}; border:1px solid ${isNolSetor ? "rgba(255,77,77,0.35)" : "rgba(74,222,128,0.35)"}; padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:600; white-space:nowrap;">
+                    <i class="fas fa-coins" style="margin-right:3px;"></i>${dataP.freq}x
+                   </span>`;
+
+              let rasioTargetStr = "";
+              if (dataP.targetBarang > 0 && dataP.totalSetoran > 0) {
+                rasioTargetStr = ` (${dataP.targetBarang}x/${dataP.totalSetoran}x)`;
+              } else if (dataP.targetBarang > 0) {
+                rasioTargetStr = ` (${dataP.targetBarang}x)`;
+              } else if (dataP.totalSetoran > 0) {
+                rasioTargetStr = ` (${dataP.totalSetoran}x)`;
+              }
+
+              let badgePaket = dataP.paket
+                ? `<span style="background:rgba(96,165,250,0.12); color:#93c5fd; border:1px solid rgba(96,165,250,0.35); padding:1px 6px; border-radius:4px; font-size:0.68rem; font-weight:600; white-space:nowrap;">
+                    <i class="fas fa-box-open" style="margin-right:3px;"></i>${dataP.paket}${rasioTargetStr}
+                   </span>`
+                : "";
+
+              let badgeCustom = dataP.isCustom
+                ? `<span style="background:rgba(255,215,0,0.12); color:var(--primary); border:1px solid rgba(255,215,0,0.35); padding:1px 6px; border-radius:4px; font-size:0.66rem; font-weight:600; white-space:nowrap;">Custom</span>`
+                : "";
+
+              return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:#111; padding:7px 10px; border-radius:8px; border:1px solid #2a2a2a; margin-bottom:5px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; flex:1; min-width:0;">
+          <span style="color:#fff; font-weight:700; font-size:0.82rem; line-height:1.25;">${dataP.nama}</span>
+          ${badgeMitra}${badgeSetor}${badgePaket}${badgeCustom}
         </div>
-        <div style="display:none; padding:10px; background:#151515;">${rincianHtml}</div>
+        <div style="background:rgba(255,215,0,0.12); border:1px solid rgba(255,215,0,0.35); color:var(--primary); padding:3px 8px; border-radius:6px; font-weight:800; font-size:0.78rem; white-space:nowrap; flex-shrink:0;">
+          ${p.porsi} ${b.satuan}
+        </div>
       </div>`;
-        }
+            })
+            .join("");
+
+          let isOpen = preserveAccordion
+            ? terbukaSet.has(sumber)
+            : idxGrup === 0;
+
+          html += `
+      <div class="detail-paket-group" data-sumber="${sumber.replace(/"/g, "&quot;")}" style="background:#1e1e1e; margin-bottom:10px; border-radius:8px; border:1px solid #333;">
+        <div onclick="let body = this.nextElementSibling; let ic = this.querySelector('.fa-chevron-down'); if(body.style.display==='none'){body.style.display='block'; this.style.borderRadius='8px 8px 0 0'; this.style.borderBottom='1px solid #333'; if(ic) ic.style.transform='rotate(180deg)';}else{body.style.display='none'; this.style.borderRadius='8px'; this.style.borderBottom='none'; if(ic) ic.style.transform='rotate(0deg)';}" style="position:sticky; top:-15px; z-index:15; padding:10px 12px; cursor:pointer; background:#222; border-radius:${isOpen ? "8px 8px 0 0" : "8px"}; border-bottom:${isOpen ? "1px solid #333" : "none"}; box-shadow:0 3px 8px rgba(0,0,0,0.45); display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <b style="color:var(--primary); font-size:0.86rem; line-height:1.3;">📦 ${sumber}</b>
+          <div style="display:flex; align-items:center; gap:6px; white-space:nowrap; flex-shrink:0;">
+            <span style="font-size:0.78rem; color:#fff;"><b>${Number(grup.total_porsi.toFixed(2))}</b> ${b.satuan} <span style="color:#aaa;">(${grup.list.length})</span></span>
+            <i class="fas fa-chevron-down" style="color:#888; font-size:0.75rem; transition:transform 0.2s; transform:${isOpen ? "rotate(180deg)" : "rotate(0deg)"};"></i>
+          </div>
+        </div>
+        <div class="detail-paket-body" style="display:${isOpen ? "block" : "none"}; padding:10px; background:#151515; border-radius:0 0 8px 8px;">${rincianHtml}</div>
+      </div>`;
+        });
+
+        const sortBar = document.getElementById("modalDetailSortBar");
+        if (sortBar) sortBar.style.display = "flex";
+
+        const btnDesc = document.getElementById("btnSortDetailDesc");
+        const btnAsc = document.getElementById("btnSortDetailAsc");
+        if (btnDesc)
+          btnDesc.classList.toggle("active", sortDetailItemOrder === "DESC");
+        if (btnAsc)
+          btnAsc.classList.toggle("active", sortDetailItemOrder === "ASC");
+
         document.getElementById("modalDetailTitle").innerText = namaBarang;
         document.getElementById("modalDetailBody").innerHTML = html;
         document.getElementById("modalDetailTarget").innerHTML =
@@ -3639,92 +3888,6 @@
         document.getElementById("modalDetailKurang").innerText =
           b.kurang > 0 ? "Kurang " + b.kurang : "Lengkap";
         document.getElementById("modalDetail").style.display = "flex";
-      }
-      function bukaDetailPaket(namaPaket) {
-        let pesertaPaket = pesertaLolosGlobal.filter(
-          (p) => p.paket === namaPaket,
-        );
-        let resepPaket = masterDataLogistik.resep.filter(
-          (r) => r.paket === namaPaket,
-        );
-        let listKebutuhanHTML = resepPaket
-          .map(
-            (r) =>
-              `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #333; font-size:0.82rem;"><span style="color:#fff;">${r.barang}</span><b style="color:var(--primary);">${r.qty * pesertaPaket.length} ${r.satuan}</b></div>`,
-          )
-          .join("");
-        let listPesertaHTML = pesertaPaket
-          .map(
-            (p) => `
-    <div onclick="bukaDetailPeserta('${p.id}')" style="background:#2a2a2a; padding:8px 10px; border-radius:6px; margin-bottom:4px; border:1px solid #444; display:flex; justify-content:space-between; cursor:pointer;">
-      <b style="color:#fff; font-size:0.85rem;">${p.nama || p.id}</b><span style="color:var(--success); font-size:0.78rem;">${formatUang(p.saldo_rp)}</span>
-    </div>`,
-          )
-          .join("");
-
-        let html = `
-    <div style="background:#1e1e1e; padding:12px; border-radius:8px; border:1px solid #333; margin-bottom:10px;">
-      <h4 style="color:var(--primary); margin:0 0 8px 0; font-size:0.85rem;">Standar Resep Paket</h4>${listKebutuhanHTML}
-    </div>
-    <div style="background:#1e1e1e; padding:12px; border-radius:8px; border:1px solid #333;">
-      <h4 style="color:var(--success); margin:0 0 8px 0; font-size:0.85rem;">Daftar Peserta (${pesertaPaket.length})</h4>${listPesertaHTML}
-    </div>`;
-        document.getElementById("modalDetailTitle").innerText =
-          `📦 Paket ${namaPaket}`;
-        document.getElementById("modalDetailBody").innerHTML = html;
-        document.getElementById("modalDetail").style.display = "flex";
-      }
-
-      function bukaDetailPeserta(idPeserta) {
-        let peserta = masterDataLogistik.peserta.find(
-          (p) => p.id === idPeserta,
-        );
-        if (!peserta) return;
-        let resepPaket = masterDataLogistik.resep.filter(
-          (r) => r.paket === peserta.paket,
-        );
-        let listBarangHtml = resepPaket
-          .map((bp) => {
-            let hrgJual = masterDataLogistik.harga_jual_barang[bp.barang] || 0;
-            let subtotal = bp.qty * hrgJual;
-            return `
-      <div style="background:#222; padding:8px; border-radius:6px; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input type="checkbox" class="chk-item-peserta" checked data-subtotal="${subtotal}" onchange="hitungSisaSaldoPeserta(${peserta.saldo_rp})" style="accent-color:var(--primary);">
-          <span style="color:#fff; font-size:0.82rem;">${bp.barang} (${bp.qty} ${bp.satuan})</span>
-        </div>
-        <b style="color:var(--primary); font-size:0.82rem;">${formatUang(subtotal)}</b>
-      </div>`;
-          })
-          .join("");
-
-        let html = `
-    <div style="background:#1e1e1e; padding:12px; border-radius:8px; margin-bottom:10px;">
-      <div style="font-size:0.82rem; color:#ccc;"><b>Nama:</b> ${peserta.nama || peserta.id} | <b>Saldo:</b> <span style="color:var(--success); font-weight:bold;">${formatUang(peserta.saldo_rp)}</span></div>
-    </div>
-    <div style="background:#1e1e1e; padding:12px; border-radius:8px; margin-bottom:10px;">${listBarangHtml}</div>
-    <div style="background:#151515; padding:10px; border-radius:8px; display:flex; justify-content:space-between; font-size:0.85rem;">
-      <span>Sisa Saldo:</span><b id="lblSisaSaldoModal" style="color:var(--success);">Rp 0</b>
-    </div>`;
-        document.getElementById("modalDetailTitle").innerText =
-          `👤 Peserta: ${peserta.nama || peserta.id}`;
-        document.getElementById("modalDetailBody").innerHTML = html;
-        document.getElementById("modalDetail").style.display = "flex";
-        hitungSisaSaldoPeserta(peserta.saldo_rp);
-      }
-
-      function hitungSisaSaldoPeserta(totalSaldo) {
-        let totalBelanja = 0;
-        document.querySelectorAll(".chk-item-peserta").forEach((chk) => {
-          if (chk.checked)
-            totalBelanja += parseFloat(chk.getAttribute("data-subtotal")) || 0;
-        });
-        let sisa = totalSaldo - totalBelanja;
-        let elSisa = document.getElementById("lblSisaSaldoModal");
-        if (elSisa) {
-          elSisa.innerText = formatUang(sisa);
-          elSisa.style.color = sisa < 0 ? "var(--danger)" : "var(--success)";
-        }
       }
 
       /* ===================================================================
