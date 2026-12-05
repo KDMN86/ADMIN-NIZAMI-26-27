@@ -69,7 +69,7 @@
       .hero-card {
         background: linear-gradient(135deg, #ffd700 0%, #b8860b 100%);
         border-radius: 20px;
-        padding: 25px;
+        padding: 22px;
         color: #000;
         box-shadow: 0 10px 30px rgba(255, 215, 0, 0.15);
         position: relative;
@@ -84,6 +84,12 @@
         height: 120px;
         background: rgba(255, 255, 255, 0.2);
         border-radius: 50%;
+        pointer-events: none;
+      }
+      .hero-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
       }
       .hero-label {
         font-size: 0.85rem;
@@ -92,26 +98,49 @@
         text-transform: uppercase;
         letter-spacing: 1px;
       }
+      .btn-refresh-hero {
+        background: rgba(0, 0, 0, 0.15);
+        border: 1px solid rgba(0, 0, 0, 0.2);
+        color: #000;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 2;
+        transition: 0.2s;
+      }
+      .btn-refresh-hero:active {
+        transform: scale(0.95);
+        background: rgba(0, 0, 0, 0.25);
+      }
       .hero-balance {
-        font-size: 2.2rem;
+        font-size: 2.1rem;
         font-weight: 800;
         margin: 5px 0 15px 0;
         letter-spacing: -1px;
       }
       .hero-stats {
-        display: flex;
-        gap: 20px;
-        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        border-top: 1px solid rgba(0, 0, 0, 0.12);
         padding-top: 15px;
       }
       .stat-item b {
         display: block;
-        font-size: 1.2rem;
+        font-size: 1.15rem;
+        line-height: 1.2;
       }
       .stat-item span {
-        font-size: 0.75rem;
-        opacity: 0.7;
+        font-size: 0.7rem;
+        opacity: 0.75;
         font-weight: 600;
+        display: block;
+        margin-top: 2px;
       }
       .section-title {
         padding: 0 20px;
@@ -288,6 +317,31 @@
         align-items: center;
         gap: 6px;
       }
+      .btn-load-stats {
+        background: linear-gradient(135deg, #25251a 0%, #1a1a1a 100%);
+        border: 1px dashed var(--primary);
+        color: var(--primary);
+        padding: 22px 15px;
+        border-radius: 14px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.95rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+      }
+      .btn-load-stats:active {
+        transform: scale(0.98);
+        background: rgba(255, 215, 0, 0.12);
+      }
+      .btn-load-stats small {
+        color: #888;
+        font-weight: 400;
+        font-size: 0.78rem;
+      }
       #modalDetail {
         display: none;
         position: fixed;
@@ -425,7 +479,6 @@
       .filter-input-normal::placeholder {
         color: #666;
       }
-      /* Menghilangkan panah naik/turun bawaan browser di input angka */
       .filter-input-normal::-webkit-outer-spin-button,
       .filter-input-normal::-webkit-inner-spin-button {
         -webkit-appearance: none;
@@ -449,14 +502,30 @@
 
     <div class="hero-container">
       <div class="hero-card">
-        <div class="hero-label">Total Uang Masuk</div>
-        <div class="hero-balance" id="dashUang">Rp ...</div>
+        <div class="hero-top">
+          <div class="hero-label">Total Uang Masuk</div>
+          <button
+            type="button"
+            class="btn-refresh-hero"
+            id="btnHeroLoad"
+            onclick="loadDashboard()"
+          >
+            <i class="fas fa-sync-alt"></i> Muat Data
+          </button>
+        </div>
+        <div class="hero-balance" id="dashUang">Rp -</div>
         <div class="hero-stats">
           <div class="stat-item">
-            <b id="dashPeserta">...</b><span>Total Peserta</span>
+            <b id="dashPeserta">-</b><span>Total Peserta</span>
           </div>
           <div class="stat-item">
-            <b id="dashLunas">...</b><span>Lunas Barang</span>
+            <b id="dashLunas">-</b><span>Lunas Barang</span>
+          </div>
+          <div class="stat-item">
+            <b id="dashAktif">-</b><span>Aktif (Setor)</span>
+          </div>
+          <div class="stat-item">
+            <b id="dashPasif">-</b><span>Pasif (0x)</span>
           </div>
         </div>
       </div>
@@ -473,12 +542,10 @@
           ><div class="menu-box"><i class="fas fa-user-plus"></i></div>
           <span>Daftar</span></a
         >
-
         <a href="cek-kartu.html" class="menu-item"
           ><div class="menu-box"><i class="fas fa-id-card"></i></div>
           <span>Cek Kartu</span></a
         >
-
         <a href="rekap.html" class="menu-item"
           ><div class="menu-box"><i class="fas fa-clipboard-list"></i></div>
           <span>Rekap</span></a
@@ -506,9 +573,11 @@
             >Transaksi</span
           ></a
         >
-       
         <a href="checkout.html" class="menu-item">
-          <div class="menu-box" style="background: #2b1515; border-color: #ff5252">
+          <div
+            class="menu-box"
+            style="background: #2b1515; border-color: #ff5252"
+          >
             <i class="fas fa-sign-out-alt" style="color: #ff5252"></i>
           </div>
           <span style="color: #ff5252; font-weight: bold">Checkout</span>
@@ -523,7 +592,8 @@
       >
         <div style="margin-bottom: 8px">STATISTIK & FILTER PESERTA</div>
 
-        <div class="filter-group">
+        <!-- Area Filter disembunyikan sebelum data dimuat -->
+        <div class="filter-group" id="filterSection" style="display: none">
           <div style="display: flex; gap: 10px">
             <select
               id="filterOperator"
@@ -589,11 +659,12 @@
         Orang
       </div>
 
-      <div class="paket-list" id="paketList"></div>
-
       <div class="paket-list" id="paketList">
-        <div class="skeleton"></div>
-        <div class="skeleton"></div>
+        <div class="btn-load-stats" onclick="loadDashboard()">
+          <i class="fas fa-chart-pie" style="font-size: 1.5rem"></i>
+          <span>Klik untuk Memuat Data Statistik</span>
+          <small>Data tidak dimuat otomatis agar aplikasi lebih cepat</small>
+        </div>
       </div>
     </div>
 
@@ -611,6 +682,7 @@
     <script>
       let rawPaketData = {};
       let globalPaketData = {};
+      let isLoadingStats = false;
 
       const setGreeting = () => {
         const hour = new Date().getHours();
@@ -622,9 +694,18 @@
       };
 
       async function loadDashboard() {
+        if (isLoadingStats) return;
+        isLoadingStats = true;
+
         const dashUang = document.getElementById("dashUang");
         const pktList = document.getElementById("paketList");
+        const btnHero = document.getElementById("btnHeroLoad");
+
         dashUang.style.opacity = "0.5";
+        dashUang.innerText = "Memuat...";
+        btnHero.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memuat...';
+        pktList.innerHTML =
+          '<div class="skeleton"></div><div class="skeleton"></div>';
 
         try {
           const data = await fetchData("getAdminStats");
@@ -634,7 +715,28 @@
               data.peserta || 0;
             document.getElementById("dashLunas").innerText =
               data.lunasBarang || 0;
+
             rawPaketData = data.paketBreakdown || {};
+
+            // Hitung Peserta Aktif (freq > 0) dan Pasif (freq === 0)
+            let totalAktif = 0;
+            let totalPasif = 0;
+            for (let pkt in rawPaketData) {
+              rawPaketData[pkt].forEach((p) => {
+                if ((p.freq || 0) > 0) {
+                  totalAktif++;
+                } else {
+                  totalPasif++;
+                }
+              });
+            }
+            document.getElementById("dashAktif").innerText = totalAktif;
+            document.getElementById("dashPasif").innerText = totalPasif;
+
+            // Tampilkan bagian filter setelah data berhasil dimuat
+            document.getElementById("filterSection").style.display = "flex";
+            btnHero.innerHTML = '<i class="fas fa-sync-alt"></i> Perbarui';
+
             populateFilters();
             renderPaketList();
           }
@@ -642,10 +744,14 @@
           dashUang.innerText = "Rp 0";
           document.getElementById("dashPeserta").innerText = "0";
           document.getElementById("dashLunas").innerText = "0";
+          document.getElementById("dashAktif").innerText = "0";
+          document.getElementById("dashPasif").innerText = "0";
+          btnHero.innerHTML = '<i class="fas fa-sync-alt"></i> Coba Lagi';
           pktList.innerHTML =
-            '<div style="text-align:center; padding:20px; color:#ff4444;">Gagal memuat data. Pastikan Deploy Versi Baru!</div>';
+            '<div style="text-align:center; padding:20px; color:#ff4444;">Gagal memuat data. Klik tombol di atas untuk mencoba lagi.</div>';
         } finally {
           dashUang.style.opacity = "1";
+          isLoadingStats = false;
         }
       }
 
@@ -706,7 +812,7 @@
 
         if (operator === "ALL") {
           inputAngka.style.display = "none";
-          inputAngka.value = ""; // Reset nilai jika memilih semua
+          inputAngka.value = "";
         } else {
           inputAngka.style.display = "block";
           inputAngka.focus();
@@ -714,7 +820,6 @@
       }
 
       function renderPaketList() {
-        // --- KODE BARU UNTUK FILTER SETORAN ---
         const operator = document.getElementById("filterOperator").value;
         const inputVal = document.getElementById("filterAngka").value;
         const angka = parseInt(inputVal);
@@ -750,7 +855,7 @@
         container.innerHTML = "";
 
         let hasData = false;
-        let totalPesertaTerfilter = 0; // 1. Tambahkan variabel penghitung total
+        let totalPesertaTerfilter = 0;
 
         for (let pkt in rawPaketData) {
           if (arrPaket.length > 0 && !arrPaket.includes(pkt)) continue;
@@ -771,7 +876,7 @@
 
           if (filteredPeserta.length > 0) {
             hasData = true;
-            totalPesertaTerfilter += filteredPeserta.length; // 2. Tambahkan jumlah peserta ke total
+            totalPesertaTerfilter += filteredPeserta.length;
             globalPaketData[pkt] = filteredPeserta;
             container.innerHTML += `
         <div class="paket-item" onclick="bukaModal('${pkt}')">
@@ -782,19 +887,19 @@
           }
         }
 
-        // 3. Update tampilan teks total di UI
         const infoBox = document.getElementById("infoTotalFilter");
         const angkaBox = document.getElementById("angkaTotalFilter");
 
         if (hasData) {
-          angkaBox.innerText = totalPesertaTerfilter; // Masukkan angkanya
-          infoBox.style.display = "block"; // Munculkan teksnya
+          angkaBox.innerText = totalPesertaTerfilter;
+          infoBox.style.display = "block";
         } else {
-          infoBox.style.display = "none"; // Sembunyikan teks jika tidak ada data
+          infoBox.style.display = "none";
           container.innerHTML =
             "<div style='color:#888; text-align:center; padding:30px; border:1px dashed #333; border-radius:12px;'>Tidak ada peserta yang cocok dengan kriteria filter tersebut.</div>";
         }
       }
+
       function bukaModal(paketName) {
         document.getElementById("modalTitle").innerText = paketName;
         const body = document.getElementById("modalBody");
@@ -874,11 +979,11 @@
           window.location.href = "login.html";
         }
       }
+
       document.addEventListener("DOMContentLoaded", () => {
         setGreeting();
-        loadDashboard();
+        // loadDashboard() tidak lagi dipanggil otomatis saat halaman dibuka
       });
     </script>
-    
   </body>
 </html>
