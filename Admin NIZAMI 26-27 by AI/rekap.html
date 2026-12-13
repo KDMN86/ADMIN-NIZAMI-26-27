@@ -213,9 +213,12 @@
         margin-bottom: 10px;
         border-radius: 8px;
         background: #1e1e1e;
-        overflow: hidden;
       }
       .peserta-header {
+        position: sticky;
+        top: 105px; /* Tepat di bawah top-nav + mode-switcher */
+        z-index: 30;
+        border-radius: 7px;
         padding: 12px 15px;
         cursor: pointer;
         display: flex;
@@ -223,7 +226,15 @@
         align-items: center;
         background: linear-gradient(145deg, #2a2a2a, #1f1f1f);
         border-left: 4px solid var(--primary);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
         transition: 0.2s;
+      }
+      .pesanan-container {
+        display: none;
+        padding: 12px 15px;
+        background: #0f0f0f;
+        border-top: 1px dashed #444;
+        border-radius: 0 0 8px 8px;
       }
       .badge-freq {
         background: rgba(74, 222, 128, 0.1);
@@ -323,6 +334,31 @@
         font-size: 0.75rem;
         cursor: pointer;
         margin-bottom: 8px;
+      }
+      .peserta-action-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .peserta-action-grid button {
+        width: 100%;
+        margin: 0 !important;
+        padding: 8px 4px !important;
+        border-radius: 6px;
+        font-size: 0.68rem !important;
+        font-weight: bold;
+        line-height: 1.2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+        cursor: pointer;
+      }
+      .peserta-action-grid button i {
+        font-size: 0.9rem;
       }
 
       .barang-card {
@@ -2049,16 +2085,35 @@
           ) {
             dataFixBarangGlobal = resBelanjaFix.data;
             dataFixBarangGlobal.forEach((fb) => {
+              let namaClean = String(fb.barang || "")
+                .trim()
+                .toLowerCase();
+              let hrgMaster = masterBarangGlobal[namaClean]
+                ? masterBarangGlobal[namaClean].hargaJual
+                : 0;
+
               if (fb.detail && Array.isArray(fb.detail)) {
                 fb.detail.forEach((d) => {
                   let pid = String(d.id_peserta || "").trim();
                   if (!pid) return;
                   let keyUpper = pid.toUpperCase();
                   if (!mapJumlahFixPeserta[keyUpper]) {
-                    mapJumlahFixPeserta[keyUpper] = { jenis: 0, qty: 0 };
+                    mapJumlahFixPeserta[keyUpper] = {
+                      jenis: 0,
+                      qty: 0,
+                      totalHarga: 0,
+                    };
                   }
+                  let q = Number(d.qty) || 0;
+                  let hrgSatuan = Number(d.harga_satuan) || hrgMaster || 0;
+                  let sub =
+                    Number(d.total_harga) > 0
+                      ? Number(d.total_harga)
+                      : q * hrgSatuan;
+
                   mapJumlahFixPeserta[keyUpper].jenis += 1;
-                  mapJumlahFixPeserta[keyUpper].qty += Number(d.qty) || 0;
+                  mapJumlahFixPeserta[keyUpper].qty += q;
+                  mapJumlahFixPeserta[keyUpper].totalHarga += sub;
                 });
               }
             });
@@ -2096,6 +2151,12 @@
             if (!resRekap.harga_jual_barang) resRekap.harga_jual_barang = {};
             if (!resRekap.foto_barang) resRekap.foto_barang = {};
             masterDataLogistik = resRekap;
+
+            resRekap.peserta.forEach((p) => {
+              if (p.id) {
+                saldoPeserta[String(p.id).trim()] = Number(p.saldo_rp) || 0;
+              }
+            });
 
             buatOpsiFilterLogistik();
             hitungUlangLogistik();
@@ -2351,6 +2412,24 @@
             let isSudah = setSudahFixServer.has(p.id);
             let statusKelengkapan = mapStatusFixServer[p.id] || "LENGKAP";
             let infoJml = getRingkasanBarangTerpilih(p.id);
+            let saldoAwal =
+              saldoPeserta[p.id] !== undefined
+                ? saldoPeserta[p.id]
+                : (Number(p.freq) || 0) * (Number(p.nilai_setoran) || 0);
+            let totalTerpilihAwal = Number(infoJml.totalHarga) || 0;
+            let sisaSaldoAwal = saldoAwal - totalTerpilihAwal;
+            let warnaSisa =
+              sisaSaldoAwal < 0
+                ? "var(--danger)"
+                : sisaSaldoAwal === 0
+                  ? "#aaa"
+                  : "var(--success)";
+            let bgSisa =
+              sisaSaldoAwal < 0
+                ? "rgba(255,77,77,0.15)"
+                : sisaSaldoAwal === 0
+                  ? "rgba(255,255,255,0.08)"
+                  : "rgba(74,222,128,0.15)";
 
             let badgeHtml = "";
             if (isSudah) {
@@ -2385,7 +2464,8 @@
             <div style="display:flex; justify-content:space-between; align-items:flex-end;">
               <span style="color:#666; font-size:0.73rem;">ID: ${p.id}</span>
               <div style="text-align: right; display: flex; flex-direction: column; gap: 3px; align-items: flex-end;">
-                <span id="badge-saldo-${p.id}" class="saldo-badge" style="display:none; background: rgba(74,222,128,0.15); color: var(--success); padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.72rem;"></span>
+                <span id="badge-saldo-${p.id}" class="saldo-badge" style="display:inline-block; background: ${bgSisa}; color: ${warnaSisa}; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.72rem;">Sisa Saldo: ${formatUang(sisaSaldoAwal)}</span>
+              </div>
               </div>
             </div>
           </div>
@@ -2426,11 +2506,6 @@
               if (resProfil && !resProfil.error) {
                 let saldoInt = Number(resProfil.saldo) || 0;
                 saldoPeserta[id] = saldoInt;
-                const badge = document.getElementById(`badge-saldo-${id}`);
-                if (badge) {
-                  badge.innerText = "Saldo Akhir: " + formatUang(saldoInt);
-                  badge.style.display = "inline-block";
-                }
               }
               if (resDetail && resDetail.success) {
                 allDataBarangPeserta[id] = resDetail.data.map((b) => {
@@ -2480,14 +2555,16 @@
 
         let isSudahFix = setSudahFixServer.has(id);
         let editBtn = isSudahFix
-          ? `<button class="btn-edit-mode" onclick="renderBarangPeserta('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fas fa-edit"></i> Edit Pilihan Barang</button>`
-          : "";
+          ? `<button class="btn-edit-mode" onclick="renderBarangPeserta('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fas fa-edit"></i><span>Edit</span></button>`
+          : `<button class="btn-edit-mode" style="opacity:0.4; cursor:default;" disabled><i class="fas fa-edit"></i><span>Edit</span></button>`;
 
         summaryBox.innerHTML = `
-    <button class="btn-wa" onclick="bagikanWA('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fab fa-whatsapp"></i> Kirim Konfirmasi Fix (WA)</button>
-    <button class="btn-select-all" onclick="togglePilihSemuaBarang('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fas fa-check-double"></i> Pilih / Batalkan Semua Barang</button>
-    <button class="btn-action btn-danger" style="margin-bottom: 8px; width: 100%; padding: 6px; font-size: 0.75rem;" onclick="batalPilihPeserta('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fas fa-trash-alt"></i> BATAL PILIH / HAPUS FIX</button>
-    ${editBtn}
+    <div class="peserta-action-grid">
+      <button class="btn-wa" onclick="bagikanWA('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fab fa-whatsapp"></i><span>Kirim WA</span></button>
+      <button class="btn-select-all" onclick="togglePilihSemuaBarang('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fas fa-check-double"></i><span>Pilih Semua</span></button>
+      <button class="btn-action btn-danger" onclick="batalPilihPeserta('${id}', '${pNama.replace(/'/g, "\\'")}', '${pPaket.replace(/'/g, "\\'")}')"><i class="fas fa-trash-alt"></i><span>Batal Fix</span></button>
+      ${editBtn}
+    </div>
     <div style="margin-top: 8px; margin-bottom: 8px; background: #111; padding: 8px; border-radius: 6px; border: 1px dashed #444;">
        <div style="font-size:0.73rem; color:#aaa; margin-bottom:4px;">Tambah Barang Manual (Auto Save):</div>
        <div style="display:flex; gap:5px;">
@@ -2567,12 +2644,21 @@
             (acc, b) => acc + (Number(b.qty) || 0),
             0,
           );
-          return { jenis: itemsChecked.length, qty: totalQty };
+          let totalHarga = itemsChecked.reduce(
+            (acc, b) =>
+              acc +
+              (Number(b.total_harga) ||
+                (Number(b.harga_satuan) || 0) * (Number(b.qty) || 0)),
+            0,
+          );
+          return { jenis: itemsChecked.length, qty: totalQty, totalHarga };
         }
         let keyUpper = String(id || "")
           .trim()
           .toUpperCase();
-        return mapJumlahFixPeserta[keyUpper] || { jenis: 0, qty: 0 };
+        return (
+          mapJumlahFixPeserta[keyUpper] || { jenis: 0, qty: 0, totalHarga: 0 }
+        );
       }
 
       function renderHtmlBadgeJumlahBarang(infoJml) {
@@ -2660,6 +2746,18 @@
           elSisa.innerText = formatUang(sisa);
           elSisa.style.color =
             sisa < 0 ? "var(--danger)" : sisa === 0 ? "#888" : "var(--success)";
+        }
+        const badgeSaldo = document.getElementById(`badge-saldo-${id}`);
+        if (badgeSaldo) {
+          badgeSaldo.innerText = "Sisa Saldo: " + formatUang(sisa);
+          badgeSaldo.style.color =
+            sisa < 0 ? "var(--danger)" : sisa === 0 ? "#aaa" : "var(--success)";
+          badgeSaldo.style.background =
+            sisa < 0
+              ? "rgba(255,77,77,0.15)"
+              : sisa === 0
+                ? "rgba(255,255,255,0.08)"
+                : "rgba(74,222,128,0.15)";
         }
       }
 
