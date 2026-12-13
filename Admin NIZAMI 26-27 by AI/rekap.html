@@ -253,9 +253,14 @@
         border: 1px solid rgba(255, 215, 0, 0.3);
       }
       .badge-sudah {
-        background: rgba(74, 222, 128, 0.1);
+        background: rgba(74, 222, 128, 0.15);
         color: var(--success);
-        border: 1px solid rgba(74, 222, 128, 0.3);
+        border: 1px solid rgba(74, 222, 128, 0.4);
+      }
+      .badge-sudah-sebagian {
+        background: rgba(56, 189, 248, 0.18);
+        color: #38bdf8;
+        border: 1px solid rgba(56, 189, 248, 0.5);
       }
       .pesanan-container {
         display: none;
@@ -1925,6 +1930,7 @@
       let saldoPeserta = {};
       let masterBarangGlobal = {};
       let setSudahFixServer = new Set();
+      let mapStatusFixServer = {};
       let mapOrderanPeserta = {};
       let listBelanjaFinalLogistik = [];
       let pesertaLolosGlobal = [];
@@ -2023,12 +2029,16 @@
           }
 
           setSudahFixServer.clear();
+          mapStatusFixServer = {};
           if (
             resFixList &&
             resFixList.success &&
             Array.isArray(resFixList.list)
           ) {
             resFixList.list.forEach((id) => setSudahFixServer.add(String(id)));
+            if (resFixList.statusMap) {
+              mapStatusFixServer = resFixList.statusMap;
+            }
           }
 
           mapJumlahFixPeserta = {};
@@ -2339,11 +2349,19 @@
           let htmlBuffer = "";
           hasil.slice(0, 50).forEach((p) => {
             let isSudah = setSudahFixServer.has(p.id);
+            let statusKelengkapan = mapStatusFixServer[p.id] || "LENGKAP";
             let infoJml = getRingkasanBarangTerpilih(p.id);
 
-            let badgeHtml = isSudah
-              ? `<span class="badge-status-pilih badge-sudah" id="badge-status-wrap-${p.id}"><i class="fas fa-check-circle"></i> Sudah Dipilih</span>`
-              : `<span class="badge-status-pilih badge-belum" id="badge-status-wrap-${p.id}"><i class="fas fa-clock"></i> Belum Dipilih</span>`;
+            let badgeHtml = "";
+            if (isSudah) {
+              let clsBadge =
+                statusKelengkapan === "SEBAGIAN"
+                  ? "badge-sudah-sebagian"
+                  : "badge-sudah";
+              badgeHtml = `<span class="badge-status-pilih ${clsBadge}" id="badge-status-wrap-${p.id}"><i class="fas fa-check-circle"></i> Sudah Dipilih</span>`;
+            } else {
+              badgeHtml = `<span class="badge-status-pilih badge-belum" id="badge-status-wrap-${p.id}"><i class="fas fa-clock"></i> Belum Dipilih</span>`;
+            }
 
             let badgeJmlHtml = isSudah
               ? renderHtmlBadgeJumlahBarang(infoJml)
@@ -2577,14 +2595,42 @@
 
         let isSudah = infoJml.jenis > 0 || setSudahFixServer.has(id);
 
+        // Cek apakah semua barang peserta sudah dicentang atau baru sebagian
+        let statusKelengkapan = mapStatusFixServer[id] || "LENGKAP";
+        if (allDataBarangPeserta[id] && allDataBarangPeserta[id].length > 0) {
+          let totalItem = allDataBarangPeserta[id].length;
+          let checkedItem = allDataBarangPeserta[id].filter(
+            (b) =>
+              (b.status_fix == 1 || b.status == 1) && (Number(b.qty) || 0) > 0,
+          ).length;
+
+          if (checkedItem === 0) {
+            isSudah = false;
+            delete mapStatusFixServer[id];
+          } else if (checkedItem < totalItem) {
+            isSudah = true;
+            statusKelengkapan = "SEBAGIAN";
+            mapStatusFixServer[id] = "SEBAGIAN";
+          } else {
+            isSudah = true;
+            statusKelengkapan = "LENGKAP";
+            mapStatusFixServer[id] = "LENGKAP";
+          }
+        }
+
         if (isSudah) {
           setSudahFixServer.add(id);
-          wrapBadge.outerHTML = `<span class="badge-status-pilih badge-sudah" id="badge-status-wrap-${id}"><i class="fas fa-check-circle"></i> Sudah Dipilih</span>`;
+          let clsBadge =
+            statusKelengkapan === "SEBAGIAN"
+              ? "badge-sudah-sebagian"
+              : "badge-sudah";
+          wrapBadge.outerHTML = `<span class="badge-status-pilih ${clsBadge}" id="badge-status-wrap-${id}"><i class="fas fa-check-circle"></i> Sudah Dipilih</span>`;
           if (wrapJml) {
             wrapJml.innerHTML = renderHtmlBadgeJumlahBarang(infoJml);
           }
         } else {
           setSudahFixServer.delete(id);
+          delete mapStatusFixServer[id];
           wrapBadge.outerHTML = `<span class="badge-status-pilih badge-belum" id="badge-status-wrap-${id}"><i class="fas fa-clock"></i> Belum Dipilih</span>`;
           if (wrapJml) {
             wrapJml.innerHTML = "";
