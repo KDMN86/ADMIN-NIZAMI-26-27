@@ -23,21 +23,30 @@
         --text: #e0e0e0;
         --danger: #ff5252;
         --success: #4ade80;
+        --info: #38bdf8;
       }
       body {
         background: var(--bg);
         color: var(--text);
         font-family: "Inter", sans-serif;
         margin: 0;
-        padding-bottom: 60px;
+        padding-bottom: 70px;
       }
       header {
-        padding: 20px;
+        padding: 16px 20px;
         display: flex;
         align-items: center;
-        gap: 15px;
+        justify-content: space-between;
         background: var(--surface);
         border-bottom: 1px solid #333;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
       }
       .back-btn {
         color: #aaa;
@@ -47,7 +56,7 @@
       }
       .brand-title {
         margin: 0;
-        font-size: 1.2rem;
+        font-size: 1.15rem;
         color: #fff;
       }
       .brand-title span {
@@ -55,73 +64,131 @@
       }
 
       .checkout-container {
-        padding: 20px;
+        padding: 16px;
+        max-width: 650px;
+        margin: 0 auto;
       }
       .checkout-card {
         background: var(--surface);
-        padding: 20px;
+        padding: 18px;
         border-radius: 16px;
-        border: 1px solid var(--danger);
-        box-shadow: 0 10px 30px rgba(255, 82, 82, 0.1);
+        border: 1px solid rgba(255, 82, 82, 0.5);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
       }
       .input-label {
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         color: #ccc;
-        margin-bottom: 8px;
-        display: block;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
       }
       .filter-input-normal {
-        background: #1a1a1a;
+        background: #141414;
         color: #fff;
-        border: 1px dashed #444;
-        padding: 12px;
+        border: 1px solid #383838;
+        padding: 11px 12px;
         border-radius: 10px;
         font-size: 0.85rem;
         outline: none;
         width: 100%;
         box-sizing: border-box;
+        font-family: inherit;
       }
       .filter-input-normal:focus {
-        border-color: var(--danger);
+        border-color: var(--primary);
       }
 
       .search-wrap {
         display: flex;
-        gap: 10px;
+        gap: 8px;
         margin-bottom: 10px;
       }
       .btn-search {
         background: var(--primary);
         color: #000;
         border: none;
-        border-radius: 8px;
-        padding: 0 20px;
+        border-radius: 10px;
+        padding: 0 18px;
         cursor: pointer;
-        font-size: 1rem;
+        font-size: 0.95rem;
+        font-weight: 700;
       }
       .btn-search:active {
-        opacity: 0.8;
+        opacity: 0.85;
       }
 
-      .search-result {
-        max-height: 180px;
-        overflow-y: auto;
+      /* HASIL PENCARIAN MULTI-PILIH */
+      .search-result-box {
         background: #111;
         border: 1px solid #333;
-        border-radius: 8px;
-        margin-bottom: 20px;
+        border-radius: 10px;
+        margin-bottom: 16px;
         display: none;
-        flex-direction: column;
+        overflow: hidden;
+      }
+      .search-result-header {
+        background: #1a1a1a;
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #2a2a2a;
+        font-size: 0.75rem;
+        color: #aaa;
+      }
+      .search-result-list {
+        max-height: 220px;
+        overflow-y: auto;
       }
       .search-item {
-        padding: 12px;
+        padding: 10px 12px;
         cursor: pointer;
         border-bottom: 1px solid #222;
-        font-size: 0.88rem;
-        transition: background 0.2s;
+        font-size: 0.84rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        transition: background 0.15s;
       }
       .search-item:hover {
-        background: #1a1a1a;
+        background: #1c1c1c;
+      }
+      .search-item.is-done {
+        opacity: 0.55;
+      }
+      .badge-status {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .badge-done {
+        background: rgba(255, 82, 82, 0.2);
+        color: var(--danger);
+        border: 1px solid rgba(255, 82, 82, 0.4);
+      }
+      .badge-add {
+        background: rgba(255, 215, 0, 0.15);
+        color: var(--primary);
+        border: 1px solid rgba(255, 215, 0, 0.4);
+      }
+
+      .btn-mini {
+        background: #2a2a2a;
+        color: #fff;
+        border: 1px solid #444;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 0.72rem;
+        cursor: pointer;
+      }
+      .btn-mini.gold {
+        background: rgba(255, 215, 0, 0.15);
+        color: var(--primary);
+        border-color: var(--primary);
       }
 
       /* PANEL PATOKAN HARGA MINYAK */
@@ -176,45 +243,196 @@
         box-sizing: border-box;
         outline: none;
       }
-      .oil-field input:focus {
-        border-color: var(--primary);
-      }
 
       .btn-checkout {
         width: 100%;
         background: var(--danger);
         color: #fff;
         border: none;
-        padding: 14px;
+        padding: 13px;
         border-radius: 10px;
-        font-weight: bold;
+        font-weight: 700;
         cursor: pointer;
-        font-size: 1rem;
-        margin-bottom: 20px;
+        font-size: 0.95rem;
+        margin-bottom: 18px;
         transition: 0.2s;
       }
       .btn-checkout:active {
         transform: scale(0.98);
       }
 
-      .btn-wa-send {
-        background: #25d366;
+      /* KOTAK REKAP GRAND TOTAL */
+      .summary-kloter-box {
+        background: linear-gradient(145deg, #1b222c, #14181f);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 16px;
+      }
+      .summary-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--info);
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .sum-item {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+      .sum-item span {
+        display: block;
+        font-size: 0.68rem;
+        color: #9ca3af;
+      }
+      .sum-item strong {
+        font-size: 0.9rem;
         color: #fff;
-        text-align: center;
+      }
+      .mitra-fee-breakdown {
+        border-top: 1px dashed #334155;
+        padding-top: 8px;
+        font-size: 0.75rem;
+        color: #cbd5e1;
+      }
+
+      /* TOMBOL AKSI KARTU */
+      .card-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .btn-exec-db {
+        flex: 2;
+        background: var(--danger);
+        color: #fff;
+        border: none;
+        padding: 11px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .btn-exec-db.done {
+        background: #25d366;
+        color: #052e16;
+      }
+      .btn-copy-struk {
+        flex: 1;
+        background: #262626;
+        color: #e0e0e0;
+        border: 1px solid #444;
+        padding: 11px 8px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      /* RIWAYAT HARI INI */
+      .history-section {
+        margin-top: 22px;
+        background: var(--surface);
+        border: 1px solid #2e2e2e;
+        border-radius: 14px;
+        overflow: hidden;
+      }
+      .history-header {
+        padding: 12px 16px;
+        background: #181818;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: #ddd;
+      }
+      .history-body {
+        padding: 12px 16px;
+        display: none;
+      }
+      .history-body.open {
+        display: block;
+      }
+      .history-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 9px 0;
+        border-bottom: 1px solid #2a2a2a;
+        font-size: 0.8rem;
+      }
+      .history-row:last-child {
+        border-bottom: none;
+      }
+
+      /* MODAL KONFIRMASI */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.78);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9998;
+        padding: 20px;
+      }
+      .modal-overlay.show {
+        display: flex;
+      }
+      .modal-box {
+        background: #1e1e1e;
+        border: 1px solid var(--danger);
+        border-radius: 14px;
+        max-width: 400px;
+        width: 100%;
+        padding: 20px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+      }
+      .modal-title {
+        margin: 0 0 10px 0;
+        font-size: 1.05rem;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .modal-desc {
+        font-size: 0.84rem;
+        color: #ccc;
+        line-height: 1.5;
+        margin-bottom: 16px;
+        background: #141414;
         padding: 12px;
         border-radius: 8px;
-        border: none;
-        font-size: 0.9rem;
-        font-weight: bold;
-        display: block;
-        width: 100%;
-        margin-top: 10px;
-        cursor: pointer;
-        transition: 0.2s;
+        border: 1px solid #2d2d2d;
       }
-      .btn-wa-send:active {
-        transform: scale(0.98);
-        opacity: 0.9;
+      .modal-btns {
+        display: flex;
+        gap: 10px;
+      }
+      .modal-btns button {
+        flex: 1;
+        padding: 11px;
+        border-radius: 8px;
+        border: none;
+        font-weight: 700;
+        cursor: pointer;
+        font-size: 0.85rem;
       }
 
       .toast-container {
@@ -225,18 +443,19 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
+        max-width: 320px;
       }
       .toast {
-        background: #333;
+        background: #2b2b2b;
         color: #fff;
-        padding: 12px 20px;
+        padding: 12px 16px;
         border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
         display: flex;
         align-items: center;
         gap: 10px;
-        animation: slideIn 0.3s ease-out forwards;
-        font-size: 0.9rem;
+        animation: slideIn 0.25s ease-out forwards;
+        font-size: 0.85rem;
       }
       .toast.error {
         border-left: 4px solid var(--danger);
@@ -258,39 +477,76 @@
   </head>
   <body>
     <header>
-      <a href="index.html" class="back-btn"
-        ><i class="fas fa-arrow-left"></i
-      ></a>
-      <h1 class="brand-title">Checkout <span>Peserta</span></h1>
+      <div class="header-left">
+        <a href="index.html" class="back-btn"
+          ><i class="fas fa-arrow-left"></i
+        ></a>
+        <h1 class="brand-title">Checkout <span>Peserta</span></h1>
+      </div>
+      <button
+        type="button"
+        class="btn-mini"
+        onclick="resetSemuaForm()"
+        title="Bersihkan layar"
+      >
+        <i class="fas fa-rotate-right"></i> Reset
+      </button>
     </header>
 
     <div class="checkout-container">
       <div class="checkout-card">
-        <label class="input-label">Cari Nama / Nomor / ID Peserta:</label>
+        <label class="input-label">
+          <span>Cari Nama, Nomor, ID, atau Nama Mitra:</span>
+        </label>
         <div class="search-wrap">
           <input
             type="text"
             id="inputSearchNama"
             class="filter-input-normal"
-            placeholder="Ketik nama, nomor, atau ID..."
+            placeholder="Ketik nama peserta, ID, atau nama mitra..."
           />
           <button id="btnSearch" class="btn-search">
             <i class="fas fa-search"></i>
           </button>
         </div>
-        <div id="hasilSearchNama" class="search-result"></div>
 
-        <label class="input-label"
-          >Daftar ID Peserta (Pisahkan dengan koma):</label
-        >
+        <!-- HASIL PENCARIAN -->
+        <div id="hasilSearchBox" class="search-result-box">
+          <div class="search-result-header">
+            <span id="searchCountLabel">0 hasil ditemukan</span>
+            <div style="display: flex; gap: 6px">
+              <button
+                type="button"
+                class="btn-mini gold"
+                onclick="pilihSemuaHasilCari()"
+              >
+                + Masukkan Semua Aktif
+              </button>
+              <button type="button" class="btn-mini" onclick="tutupHasilCari()">
+                Tutup
+              </button>
+            </div>
+          </div>
+          <div id="hasilSearchNama" class="search-result-list"></div>
+        </div>
+
+        <label class="input-label">
+          <span>Daftar ID Peserta (Pisahkan koma / baris baru):</span>
+          <span
+            id="badgeJumlahId"
+            style="color: var(--primary); font-weight: 700; font-size: 0.75rem"
+            >0 ID</span
+          >
+        </label>
         <textarea
           id="inputIdsCheckout"
           class="filter-input-normal"
-          style="height: 80px; margin-bottom: 12px; resize: none"
-          placeholder="Contoh: TEHESA-2995"
+          style="height: 78px; margin-bottom: 12px; resize: vertical"
+          placeholder="Contoh: TEHESA-2995, BUNDA-102"
+          oninput="updateCounterId()"
         ></textarea>
 
-        <!-- PATOKAN HARGA BONUS MINYAK (TERHUBUNG OTOMATIS DENGAN ADMIN MITRA) -->
+        <!-- PATOKAN HARGA BONUS MINYAK -->
         <div class="oil-config-box">
           <button type="button" class="oil-toggle" onclick="toggleOilBox()">
             <span
@@ -339,22 +595,91 @@
               </div>
             </div>
             <div
-              style="font-size: 0.68rem; color: var(--success); margin-top: 8px"
+              style="
+                font-size: 0.68rem;
+                color: var(--success);
+                margin-top: 8px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+              "
             >
-              <i class="fas fa-check-circle"></i> Tersimpan otomatis & sinkron
-              dengan halaman Mitra
+              <span
+                ><i class="fas fa-check-circle"></i> Otomatis tersimpan &
+                sinkron</span
+              >
+              <button
+                type="button"
+                class="btn-mini gold"
+                onclick="simpanHargaMinyakCloud()"
+              >
+                <i class="fas fa-cloud-upload-alt"></i> Simpan ke Server
+              </button>
             </div>
           </div>
         </div>
 
         <button id="btnHitungCheckout" class="btn-checkout">
-          <i class="fas fa-calculator"></i> Hitung Akad
+          <i class="fas fa-calculator"></i> Hitung Akad Sekarang
         </button>
 
+        <!-- REKAP TOTAL KLOTER -->
+        <div id="summaryKloterArea" style="display: none"></div>
+
+        <!-- KARTU HASIL PERHITUNGAN -->
         <div
           id="hasilCheckoutArea"
-          style="display: flex; flex-direction: column; gap: 15px"
+          style="display: flex; flex-direction: column; gap: 14px"
         ></div>
+      </div>
+
+      <!-- RIWAYAT CHECKOUT HARI INI -->
+      <div class="history-section">
+        <div class="history-header" onclick="toggleHistory()">
+          <span>
+            <i
+              class="fas fa-clock-rotate-left"
+              style="color: var(--primary)"
+            ></i>
+            Riwayat Checkout Hari Ini (<span id="histCount">0</span>)
+          </span>
+          <i class="fas fa-chevron-down" id="histChev"></i>
+        </div>
+        <div class="history-body" id="historyBody">
+          <div
+            id="historyList"
+            style="font-size: 0.78rem; color: #888; text-align: center"
+          >
+            Belum ada transaksi checkout hari ini.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI CHECKOUT -->
+    <div id="confirmModal" class="modal-overlay">
+      <div class="modal-box">
+        <h3 class="modal-title">
+          <i class="fas fa-shield-halved" style="color: var(--danger)"></i>
+          Konfirmasi Selesaikan Akad
+        </h3>
+        <div id="modalConfirmDesc" class="modal-desc"></div>
+        <div class="modal-btns">
+          <button
+            type="button"
+            style="background: #333; color: #fff"
+            onclick="tutupModalKonfirmasi()"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            id="btnConfirmProceed"
+            style="background: var(--danger); color: #fff"
+          >
+            Ya, Simpan ke Database
+          </button>
+        </div>
       </div>
     </div>
 
@@ -363,9 +688,14 @@
     <script src="script.js"></script>
     <script>
       const OIL_STORAGE_KEY = "nizami_harga_minyak_v1";
+      const HIST_STORAGE_KEY = "nizami_checkout_hist_today";
       const DEFAULT_OIL_PRICES = { 1: 22000, 2: 43000, 4: 86000, 5: 110000 };
+
       let oilPrices = loadOilPrices();
+      let lastSearchResults = [];
       let lastCalculatedData = [];
+      let executedStatusMap = {}; // { [id]: { done: true, strukText: "..." } }
+      let pendingConfirmAction = null;
 
       function loadOilPrices() {
         try {
@@ -392,6 +722,44 @@
           }
         } catch (e) {}
         return { ...DEFAULT_OIL_PRICES };
+      }
+
+      async function syncOilPricesFromServer() {
+        try {
+          const res = await fetchData("getHargaMinyak", {}, "POST");
+          if (res && res.success && res.data) {
+            oilPrices = {
+              1: Number(res.data[1]) || oilPrices[1],
+              2: Number(res.data[2]) || oilPrices[2],
+              4: Number(res.data[4]) || oilPrices[4],
+              5: Number(res.data[5]) || oilPrices[5],
+            };
+            localStorage.setItem(OIL_STORAGE_KEY, JSON.stringify(oilPrices));
+            initOilInputs();
+          }
+        } catch (e) {
+          // Abaikan jika endpoint server belum dipasang, tetap pakai localStorage
+        }
+      }
+
+      async function simpanHargaMinyakCloud() {
+        try {
+          const res = await fetchData(
+            "saveHargaMinyak",
+            { prices: oilPrices },
+            "POST",
+          );
+          if (res && res.success) {
+            showToast("Harga minyak tersimpan ke server!", "success");
+          } else {
+            showToast(
+              "Tersimpan di perangkat (server belum aktif).",
+              "success",
+            );
+          }
+        } catch (e) {
+          showToast("Tersimpan di perangkat lokal.", "success");
+        }
       }
 
       function initOilInputs() {
@@ -430,7 +798,47 @@
         }
       }
 
-      // LOGIKA PERHITUNGAN FEE MITRA SAMA PERSIS DENGAN ADMIN-MITRA.HTML
+      function parseIdsFromTextarea() {
+        const raw = document.getElementById("inputIdsCheckout").value;
+        const list = raw
+          .split(/[\s,;]+/)
+          .map((id) => id.trim().toUpperCase())
+          .filter((id) => id !== "");
+        return [...new Set(list)]; // Hapus duplikat otomatis
+      }
+
+      function updateCounterId() {
+        const ids = parseIdsFromTextarea();
+        document.getElementById("badgeJumlahId").textContent =
+          `${ids.length} ID`;
+      }
+
+      function tambahIdKeTextarea(idBaru) {
+        const cleanId = String(idBaru || "")
+          .trim()
+          .toUpperCase();
+        if (!cleanId) return;
+        const existing = parseIdsFromTextarea();
+        if (!existing.includes(cleanId)) {
+          existing.push(cleanId);
+          document.getElementById("inputIdsCheckout").value =
+            existing.join(", ");
+          updateCounterId();
+        }
+      }
+
+      function resetSemuaForm() {
+        document.getElementById("inputSearchNama").value = "";
+        document.getElementById("inputIdsCheckout").value = "";
+        document.getElementById("hasilCheckoutArea").innerHTML = "";
+        document.getElementById("summaryKloterArea").style.display = "none";
+        tutupHasilCari();
+        lastCalculatedData = [];
+        executedStatusMap = {};
+        updateCounterId();
+      }
+
+      // PERHITUNGAN FEE & STATUS AKAD
       function hitungFeeMitraSesuaiAturan(p) {
         const paketStr = String(p.paket || "");
         const paketLower = paketStr.toLowerCase();
@@ -464,38 +872,90 @@
               ? `Uang Tamat: 40% × (Pot. Rp ${potongan.toLocaleString("id-ID")} - Minyak ${literBonus}L Rp ${hargaMinyak.toLocaleString("id-ID")})`
               : `Uang Belum Tamat: 40% × Potongan Admin`;
 
-          return { fee, ket };
+          return {
+            fee,
+            ket,
+            isTamat,
+            literBonus,
+            jenisAkad: isTamat ? "TAMAT PAKET UANG" : "PUTUS KONTRAK",
+          };
         }
 
         // 2. PAKET MINGGUAN
         if (paketLower.includes("mingguan")) {
-          if (targetTotal > 0 && jumlahSetoran >= targetTotal) {
+          const isTamat = targetTotal > 0 && jumlahSetoran >= targetTotal;
+          if (isTamat) {
             const fee = Math.round(selisihLabaMingguan * 0.4);
             return {
               fee,
               ket: `Mingguan Tamat: 40% × Laba Barang (Rp ${selisihLabaMingguan.toLocaleString("id-ID")})`,
+              isTamat: true,
+              literBonus: 0,
+              jenisAkad: "TAMAT MINGGUAN",
             };
           }
           const fee = Math.round(potongan * 0.4);
           return {
             fee,
             ket: "Mingguan Putus Kontrak: 40% × Potongan Admin",
+            isTamat: false,
+            literBonus: 0,
+            jenisAkad: "PUTUS KONTRAK",
           };
         }
 
-        // 3. SELAIN PAKET MINGGUAN & UANG (Cookies, Mom, Kids, dll.)
-        if (targetBarang > 0 && jumlahSetoran >= targetBarang) {
+        // 3. PAKET BARANG (Cookies, Mom, Kids, dll.)
+        const isLunasBarang = targetBarang > 0 && jumlahSetoran >= targetBarang;
+        if (isLunasBarang) {
           return {
             fee: 40000,
             ket: "Lunas Target Barang (Fee Tetap Rp 40.000)",
+            isTamat: true,
+            literBonus: 0,
+            jenisAkad: "LUNAS BARANG",
           };
         }
 
-        // Belum Lunas Barang -> Putus Kontrak 40% dari potongan
         return {
           fee: Math.round(potongan * 0.4),
           ket: "Belum Lunas Barang: 40% × Potongan Admin",
+          isTamat: false,
+          literBonus: 0,
+          jenisAkad: "PUTUS KONTRAK",
         };
+      }
+
+      function buatTeksStrukWa(p, hasilFee) {
+        const judulStruk = hasilFee.isTamat
+          ? `*BUKTI PENCAIRAN / TAMAT PAKET NIZAMI*`
+          : `*BUKTI PUTUS KONTRAK NIZAMI*`;
+
+        const infoBonus =
+          hasilFee.isTamat && hasilFee.literBonus > 0
+            ? `Bonus Minyak Goreng: *${hasilFee.literBonus} Liter*\n`
+            : "";
+
+        return (
+          `${judulStruk}\n\n` +
+          `Halo, *${p.nama}* (${p.id})\n` +
+          `Mitra: *${p.mitra}*\n` +
+          `Berikut rincian pencairan tabungan untuk *Paket ${p.paket}*:\n\n` +
+          `${p.label_saldo}: Rp ${Number(p.saldo || 0).toLocaleString("id-ID")}\n` +
+          `Jumlah Setoran: ${p.jumlah_setoran} kali\n` +
+          `Potongan Admin: Rp ${Number(p.potongan || 0).toLocaleString("id-ID")}\n` +
+          infoBonus +
+          `------------------------\n` +
+          `*Uang Kembali: Rp ${Number(p.kembali || 0).toLocaleString("id-ID")}*\n\n` +
+          `Terima kasih telah berkomitmen bersama NIZAMI.`
+        );
+      }
+
+      function formatNomorWa(rawHp) {
+        let digits = String(rawHp || "").replace(/\D/g, "");
+        if (!digits) return "";
+        if (digits.startsWith("0")) digits = "62" + digits.substring(1);
+        else if (digits.startsWith("8")) digits = "62" + digits;
+        return digits.length >= 10 ? digits : "";
       }
 
       function showToast(message, type = "error") {
@@ -504,23 +964,40 @@
         toast.className = `toast ${type}`;
         toast.innerHTML = `<i class="fas ${type === "error" ? "fa-exclamation-triangle" : "fa-check-circle"}"></i> <span>${message}</span>`;
         container.appendChild(toast);
-        setTimeout(() => {
-          toast.remove();
-        }, 4000);
+        setTimeout(() => toast.remove(), 4000);
       }
 
-      // Pencarian Peserta
+      // PENCARIAN PESERTA / MITRA
+      function tutupHasilCari() {
+        document.getElementById("hasilSearchBox").style.display = "none";
+      }
+
+      function pilihSemuaHasilCari() {
+        let added = 0;
+        lastSearchResults.forEach((p) => {
+          const isSudahCheckout = String(p.status || "")
+            .toLowerCase()
+            .includes("checkout");
+          if (!isSudahCheckout) {
+            tambahIdKeTextarea(p.id);
+            added++;
+          }
+        });
+        showToast(`${added} peserta aktif ditambahkan ke daftar.`, "success");
+      }
+
       document
         .getElementById("btnSearch")
         .addEventListener("click", async () => {
           const keyword = document
             .getElementById("inputSearchNama")
             .value.trim();
+          const box = document.getElementById("hasilSearchBox");
           const container = document.getElementById("hasilSearchNama");
           container.innerHTML = "";
 
           if (!keyword) {
-            container.style.display = "none";
+            box.style.display = "none";
             return;
           }
 
@@ -536,31 +1013,53 @@
             );
 
             if (res && res.success && res.data.length > 0) {
-              container.style.display = "flex";
+              lastSearchResults = res.data;
+              document.getElementById("searchCountLabel").textContent =
+                `${res.data.length} peserta ditemukan`;
+              box.style.display = "block";
+
               res.data.forEach((p) => {
+                const isDone = String(p.status || "")
+                  .toLowerCase()
+                  .includes("checkout");
                 const row = document.createElement("div");
-                row.className = "search-item";
-                row.innerHTML = `<i class="fas fa-user" style="color:var(--primary); margin-right:8px;"></i> <b>${p.nama}</b> <span style="color:#aaa; font-size:0.75rem;">(${p.id} - ${p.paket} | Mitra: <b style="color:var(--primary);">${p.mitra}</b>)</span>`;
+                row.className = `search-item ${isDone ? "is-done" : ""}`;
+                row.innerHTML = `
+                  <div>
+                    <div>
+                      <i class="fas fa-user" style="color:var(--primary); margin-right:6px;"></i>
+                      <b>${p.nama}</b>
+                      <span style="color:#aaa; font-size:0.75rem;">(${p.id})</span>
+                    </div>
+                    <div style="font-size:0.73rem; color:#999; margin-top:2px;">
+                      ${p.paket} • Mitra: <b style="color:var(--primary);">${p.mitra}</b>
+                    </div>
+                  </div>
+                  <span class="badge-status ${isDone ? "badge-done" : "badge-add"}">
+                    ${isDone ? "SUDAH CHECKOUT" : "+ PILIH"}
+                  </span>
+                `;
 
                 row.addEventListener("click", () => {
-                  const textarea = document.getElementById("inputIdsCheckout");
-                  let currentVal = textarea.value.trim();
-                  if (currentVal) {
-                    const arrExist = currentVal.split(",").map((i) => i.trim());
-                    if (!arrExist.includes(p.id))
-                      textarea.value = currentVal + ", " + p.id;
-                  } else {
-                    textarea.value = p.id;
+                  if (isDone) {
+                    showToast(
+                      `${p.nama} (${p.id}) sudah pernah di-checkout.`,
+                      "error",
+                    );
+                    return;
                   }
-                  document.getElementById("inputSearchNama").value = "";
-                  container.style.display = "none";
+                  tambahIdKeTextarea(p.id);
+                  showToast(`${p.nama} ditambahkan.`, "success");
                 });
                 container.appendChild(row);
               });
             } else {
-              container.style.display = "flex";
+              lastSearchResults = [];
+              document.getElementById("searchCountLabel").textContent =
+                "0 ditemukan";
+              box.style.display = "block";
               container.innerHTML =
-                '<div style="padding: 12px; color: #ff5252; text-align: center;">Nama/ID tidak ditemukan.</div>';
+                '<div style="padding: 14px; color: #ff5252; text-align: center; font-size:0.82rem;">Nama, ID, atau Mitra tidak ditemukan.</div>';
             }
           } catch (error) {
             showToast("Koneksi server gagal.", "error");
@@ -576,159 +1075,437 @@
           if (e.key === "Enter") document.getElementById("btnSearch").click();
         });
 
+      // RENDER REKAP KLOTER & KARTU HASIL
+      function renderSummaryKloter(dataList) {
+        const sumBox = document.getElementById("summaryKloterArea");
+        if (dataList.length <= 1) {
+          sumBox.style.display = "none";
+          return;
+        }
+
+        let totalKembali = 0;
+        let totalPotongan = 0;
+        let totalFee = 0;
+        const feePerMitra = {};
+
+        dataList.forEach((p) => {
+          const hasilFee =
+            p.target_total !== undefined || p.target_barang !== undefined
+              ? hitungFeeMitraSesuaiAturan(p)
+              : { fee: Number(p.fee_reseller) || 0 };
+
+          totalKembali += Number(p.kembali) || 0;
+          totalPotongan += Number(p.potongan) || 0;
+          totalFee += hasilFee.fee;
+
+          const namaMitra = p.mitra || "TANPA MITRA";
+          feePerMitra[namaMitra] = (feePerMitra[namaMitra] || 0) + hasilFee.fee;
+        });
+
+        const mitraRows = Object.entries(feePerMitra)
+          .map(
+            ([m, f]) =>
+              `<div style="display:flex; justify-content:space-between; margin-top:3px;">
+                <span>Fee Mitra <b>${m}</b>:</span>
+                <b style="color:var(--success);">Rp ${f.toLocaleString("id-ID")}</b>
+              </div>`,
+          )
+          .join("");
+
+        sumBox.style.display = "block";
+        sumBox.innerHTML = `
+          <div class="summary-kloter-box">
+            <div class="summary-title">
+              <span><i class="fas fa-layer-group"></i> REKAP TOTAL KLOTER (${dataList.length} PESERTA)</span>
+            </div>
+            <div class="summary-grid">
+              <div class="sum-item">
+                <span>Total Uang Kembali</span>
+                <strong style="color:var(--primary);">Rp ${totalKembali.toLocaleString("id-ID")}</strong>
+              </div>
+              <div class="sum-item">
+                <span>Total Potongan Admin</span>
+                <strong style="color:var(--danger);">Rp ${totalPotongan.toLocaleString("id-ID")}</strong>
+              </div>
+            </div>
+            <div class="mitra-fee-breakdown">
+              ${mitraRows}
+              <div style="display:flex; justify-content:space-between; margin-top:6px; padding-top:5px; border-top:1px solid #334155;">
+                <span>Total Semua Fee Mitra:</span>
+                <b style="color:var(--info);">Rp ${totalFee.toLocaleString("id-ID")}</b>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
       function renderCheckoutCards(dataList) {
+        renderSummaryKloter(dataList);
         const areaHasil = document.getElementById("hasilCheckoutArea");
         areaHasil.innerHTML = "";
 
         dataList.forEach((p) => {
-          let noWaLengkap = String(p.no_hp || "");
-          if (noWaLengkap.startsWith("0"))
-            noWaLengkap = "62" + noWaLengkap.substring(1);
-          else if (noWaLengkap.startsWith("8"))
-            noWaLengkap = "62" + noWaLengkap;
-
-          // Hitung fee berdasarkan aturan terbaru (atau fallback jika data lama)
           const hasilFee =
             p.target_total !== undefined || p.target_barang !== undefined
               ? hitungFeeMitraSesuaiAturan(p)
               : {
                   fee: Number(p.fee_reseller) || 0,
                   ket: p.ket_fee || "Fee Reseller",
+                  isTamat: false,
+                  literBonus: 0,
+                  jenisAkad: "CHECKOUT",
                 };
 
           const feeFinal = hasilFee.fee;
-
-          const strukWa =
-            `*BUKTI PUTUS KONTRAK NIZAMI*%0A%0A` +
-            `Halo, *${p.nama}* (${p.id})%0A` +
-            `Mitra: *${p.mitra}*%0A` +
-            `Berikut rincian pengembalian dana tabungan untuk *Paket ${p.paket}*:%0A%0A` +
-            `${p.label_saldo}: Rp ${p.saldo.toLocaleString("id-ID")}%0A` +
-            `Jumlah Setoran: ${p.jumlah_setoran} kali%0A` +
-            `Potongan Admin: Rp ${p.potongan.toLocaleString("id-ID")}%0A` +
-            `------------------------%0A` +
-            `*Uang Kembali: Rp ${p.kembali.toLocaleString("id-ID")}*%0A%0A` +
-            `Terima kasih telah berkomitmen bersama kami selama ini.`;
+          const teksStruk = buatTeksStrukWa(p, hasilFee);
+          const noWaValid = formatNomorWa(p.no_hp);
+          const isSudahSelesai = Boolean(executedStatusMap[p.id]);
 
           const div = document.createElement("div");
           div.id = `card-checkout-${p.id}`;
-          div.style.cssText =
-            "background: #111; border: 1px solid #ff5252; padding:15px; border-radius:10px;";
+          div.style.cssText = `background: #111; border: 1px solid ${hasilFee.isTamat ? "#4ade80" : "#ff5252"}; padding:15px; border-radius:12px;`;
+
           div.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-            <h4 style="margin:0; color:#fff; font-size:0.95rem;">${p.nama} <span style="color:#aaa; font-size:0.75rem;">(${p.id})</span></h4>
-            <span style="background:#ff5252; color:#fff; font-size:0.7rem; padding: 3px 6px; border-radius: 4px;">${p.paket}</span>
-          </div>
-          <div style="font-size: 0.85rem; color: #ccc; display: flex; flex-direction: column; gap: 5px; background:#1a1a1c; padding:10px; border-radius:6px; margin-bottom: 10px;">
-            <div style="display:flex; justify-content:space-between;"><span>Nama Mitra:</span> <b style="color:var(--primary);">${p.mitra}</b></div>
-            <div style="display:flex; justify-content:space-between;"><span>${p.label_saldo}:</span> <b>Rp ${p.saldo.toLocaleString("id-ID")}</b></div>
-            <div style="display:flex; justify-content:space-between;"><span>Setoran Masuk:</span> <b>${p.jumlah_setoran} kali</b></div>
-            <div style="display:flex; justify-content:space-between;"><span>Potongan Admin:</span> <b style="color:#ff5252;">Rp ${p.potongan.toLocaleString("id-ID")}</b></div>
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-top:1px dashed #333; padding-top:6px; margin-top:2px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap:8px; margin-bottom: 10px;">
               <div>
-                <span>Fee Mitra:</span>
-                <div style="font-size:0.7rem; color:#888; margin-top:2px;">${hasilFee.ket}</div>
+                <h4 style="margin:0; color:#fff; font-size:0.95rem;">${p.nama} <span style="color:#aaa; font-size:0.75rem;">(${p.id})</span></h4>
+                <div style="font-size:0.72rem; color:${hasilFee.isTamat ? "var(--success)" : "var(--danger)"}; font-weight:700; margin-top:3px;">
+                  ${hasilFee.jenisAkad}
+                </div>
               </div>
-              <b style="color:#4ade80; white-space:nowrap;">Rp ${feeFinal.toLocaleString("id-ID")}</b>
+              <span style="background:#262626; border:1px solid #444; color:#fff; font-size:0.7rem; padding: 3px 7px; border-radius: 5px; white-space:nowrap;">${p.paket}</span>
             </div>
-          </div>
-          <div style="font-size: 0.95rem; color: var(--primary); font-weight: bold; text-align: right; margin-bottom:10px;">
-            Uang Kembali: Rp ${p.kembali.toLocaleString("id-ID")}
-          </div>
-          <button onclick="kirimDanEksekusi('${p.id}', '${noWaLengkap}', '${strukWa}', ${feeFinal})" class="btn-wa-send" id="btn-wa-${p.id}">
-            <i class="fab fa-whatsapp"></i> Kirim Struk via WA & Selesaikan
-          </button>
-        `;
+
+            <div style="font-size: 0.84rem; color: #ccc; display: flex; flex-direction: column; gap: 5px; background:#1a1a1c; padding:10px; border-radius:8px; margin-bottom: 10px;">
+              <div style="display:flex; justify-content:space-between;"><span>Nama Mitra:</span> <b style="color:var(--primary);">${p.mitra}</b></div>
+              <div style="display:flex; justify-content:space-between;"><span>${p.label_saldo}:</span> <b>Rp ${Number(p.saldo || 0).toLocaleString("id-ID")}</b></div>
+              <div style="display:flex; justify-content:space-between;"><span>Setoran Masuk:</span> <b>${p.jumlah_setoran} kali</b></div>
+              <div style="display:flex; justify-content:space-between;"><span>Potongan Admin:</span> <b style="color:#ff5252;">Rp ${Number(p.potongan || 0).toLocaleString("id-ID")}</b></div>
+              ${
+                hasilFee.isTamat && hasilFee.literBonus > 0
+                  ? `<div style="display:flex; justify-content:space-between;"><span>Bonus Minyak:</span> <b style="color:var(--info);">${hasilFee.literBonus} Liter</b></div>`
+                  : ""
+              }
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-top:1px dashed #333; padding-top:6px; margin-top:2px;">
+                <div>
+                  <span>Fee Mitra:</span>
+                  <div style="font-size:0.7rem; color:#888; margin-top:2px;">${hasilFee.ket}</div>
+                </div>
+                <b style="color:#4ade80; white-space:nowrap;">Rp ${feeFinal.toLocaleString("id-ID")}</b>
+              </div>
+            </div>
+
+            <!-- INPUT WA DARURAT JIKA NOMOR KOSONG -->
+            <div style="margin-bottom: 10px;">
+              <div style="font-size:0.72rem; color:${noWaValid ? "#888" : "var(--primary)"}; margin-bottom:4px;">
+                <i class="fab fa-whatsapp"></i> ${noWaValid ? `No. WA: +${noWaValid}` : "Nomor WA kosong! Isi nomor tujuan sebelum kirim:"}
+              </div>
+              ${
+                !noWaValid
+                  ? `<input type="tel" id="wa-manual-${p.id}" class="filter-input-normal" style="padding:8px 10px; font-size:0.8rem;" placeholder="Contoh: 081234567890" />`
+                  : ""
+              }
+            </div>
+
+            <div style="font-size: 1rem; color: var(--primary); font-weight: 700; text-align: right; margin-bottom:6px;">
+              Uang Kembali: Rp ${Number(p.kembali || 0).toLocaleString("id-ID")}
+            </div>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                id="btn-exec-${p.id}"
+                class="btn-exec-db ${isSudahSelesai ? "done" : ""}"
+                onclick="handleTombolUtama('${p.id}')"
+              >
+                ${
+                  isSudahSelesai
+                    ? '<i class="fab fa-whatsapp"></i> Kirim Struk WA'
+                    : '<i class="fas fa-check-double"></i> Selesaikan Akad'
+                }
+              </button>
+              <button
+                type="button"
+                class="btn-copy-struk"
+                onclick="salinStrukPeserta('${p.id}')"
+              >
+                <i class="fas fa-copy"></i> Salin
+              </button>
+            </div>
+          `;
           areaHasil.appendChild(div);
         });
       }
 
-      // 1. PROSES HITUNG AKAD (Hanya Menampilkan Simulasi, Belum Mengubah Sheet)
+      // 1. HITUNG AKAD
       document
         .getElementById("btnHitungCheckout")
         .addEventListener("click", async () => {
-          const inputVal = document.getElementById("inputIdsCheckout").value;
-          const ids = inputVal
-            .split(",")
-            .map((id) => id.trim())
-            .filter((id) => id !== "");
-
+          const ids = parseIdsFromTextarea();
           if (ids.length === 0) {
             showToast("Masukkan minimal 1 ID Peserta!", "error");
             return;
           }
 
+          document.getElementById("inputIdsCheckout").value = ids.join(", ");
+          updateCounterId();
+
           const btn = document.getElementById("btnHitungCheckout");
           btn.innerHTML =
             '<i class="fas fa-spinner fa-spin"></i> Menghitung...';
           btn.disabled = true;
-          const areaHasil = document.getElementById("hasilCheckoutArea");
-          areaHasil.innerHTML = "";
 
           try {
             const res = await fetchData("hitungCheckout", { ids: ids }, "POST");
-
             if (res && res.success && res.data.length > 0) {
               lastCalculatedData = res.data;
               renderCheckoutCards(lastCalculatedData);
-              showToast("Hasil perhitungan berhasil dimuat!", "success");
+              showToast(
+                `${res.data.length} data peserta berhasil dihitung!`,
+                "success",
+              );
             } else {
               showToast(
-                "Data Peserta gagal dihitung atau ID tidak valid.",
+                res?.error || "Data peserta tidak ditemukan / sudah checkout.",
                 "error",
               );
             }
           } catch (error) {
-            showToast("Kesalahan sistem pada sisi server.", "error");
+            showToast("Kesalahan koneksi ke server.", "error");
           } finally {
-            btn.innerHTML = '<i class="fas fa-calculator"></i> Hitung Akad';
+            btn.innerHTML =
+              '<i class="fas fa-calculator"></i> Hitung Akad Sekarang';
             btn.disabled = false;
           }
         });
 
-      // 2. PROSES EKSEKUSI (Buka WA + Eksekusi Spreadsheet)
-      async function kirimDanEksekusi(id, noWa, strukWa, feeReseller) {
-        const btnWA = document.getElementById(`btn-wa-${id}`);
-        btnWA.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
-        btnWA.disabled = true;
+      // 2. ALUR EKSEKUSI AMAN (SIMPAN DATABASE DULU -> BARU BUKA WA)
+      function getDetailPesertaById(id) {
+        const p = lastCalculatedData.find((item) => item.id === id);
+        if (!p) return null;
+        const hasilFee =
+          p.target_total !== undefined || p.target_barang !== undefined
+            ? hitungFeeMitraSesuaiAturan(p)
+            : {
+                fee: Number(p.fee_reseller) || 0,
+                ket: p.ket_fee || "Fee Reseller",
+                isTamat: false,
+                literBonus: 0,
+              };
+        const teksStruk = buatTeksStrukWa(p, hasilFee);
+        const inputManual = document.getElementById(`wa-manual-${id}`);
+        const noWa = formatNomorWa(inputManual ? inputManual.value : p.no_hp);
+        return { p, hasilFee, teksStruk, noWa };
+      }
 
-        // 1. Buka Chat WhatsApp
-        window.open(`https://wa.me/${noWa}?text=${strukWa}`, "_blank");
+      function handleTombolUtama(id) {
+        const detail = getDetailPesertaById(id);
+        if (!detail) return;
 
-        // 2. Eksekusi Perubahan Data ke Spreadsheet
+        // Jika sudah tersimpan di database, tombol langsung membuka WA (bisa kirim ulang kapan saja)
+        if (executedStatusMap[id]) {
+          bukaWhatsappStruk(detail.noWa, detail.teksStruk);
+          return;
+        }
+
+        // Jika belum dieksekusi, tampilkan modal konfirmasi terlebih dahulu
+        const { p, hasilFee } = detail;
+        document.getElementById("modalConfirmDesc").innerHTML = `
+          <div>Peserta: <b style="color:#fff;">${p.nama}</b> (${p.id})</div>
+          <div>Mitra: <b style="color:var(--primary);">${p.mitra}</b></div>
+          <div style="margin-top:6px;">Uang Kembali: <b style="color:var(--primary);">Rp ${Number(p.kembali || 0).toLocaleString("id-ID")}</b></div>
+          <div>Fee Mitra: <b style="color:var(--success);">Rp ${hasilFee.fee.toLocaleString("id-ID")}</b></div>
+          <div style="margin-top:8px; font-size:0.76rem; color:#ff8a80;">
+            *Status peserta di Spreadsheet akan diubah menjadi CHECKOUT dan saldo dinolkan.
+          </div>
+        `;
+
+        pendingConfirmAction = () => eksekusiKeDatabase(id);
+        document.getElementById("confirmModal").classList.add("show");
+      }
+
+      function tutupModalKonfirmasi() {
+        document.getElementById("confirmModal").classList.remove("show");
+        pendingConfirmAction = null;
+      }
+
+      document
+        .getElementById("btnConfirmProceed")
+        .addEventListener("click", () => {
+          if (typeof pendingConfirmAction === "function") {
+            const fn = pendingConfirmAction;
+            tutupModalKonfirmasi();
+            fn();
+          }
+        });
+
+      async function eksekusiKeDatabase(id) {
+        const detail = getDetailPesertaById(id);
+        if (!detail) return;
+
+        const btnExec = document.getElementById(`btn-exec-${id}`);
+        btnExec.innerHTML =
+          '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        btnExec.disabled = true;
+
         try {
           const res = await fetchData(
             "eksekusiCheckout",
-            { id: id, fee_reseller: feeReseller },
+            {
+              id: id,
+              fee_reseller: detail.hasilFee.fee,
+              jenis_akad: detail.hasilFee.jenisAkad || "CHECKOUT",
+            },
             "POST",
           );
+
           if (res && res.success) {
+            executedStatusMap[id] = {
+              done: true,
+              strukText: detail.teksStruk,
+            };
+
+            // Simpan ke riwayat lokal hari ini
+            simpanKeRiwayatHariIni({
+              id: detail.p.id,
+              nama: detail.p.nama,
+              mitra: detail.p.mitra,
+              kembali: Number(detail.p.kembali) || 0,
+              fee: detail.hasilFee.fee,
+              waktu: new Date().toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+              struk: detail.teksStruk,
+            });
+
             showToast(
-              `✅ Checkout ${id} Berhasil! Data Spreadsheet diperbarui.`,
+              `✅ ${detail.p.nama} tersimpan di Spreadsheet!`,
               "success",
             );
-            btnWA.style.background = "#555";
-            btnWA.innerHTML =
-              '<i class="fas fa-check-circle"></i> Selesai di-Checkout';
+
+            btnExec.disabled = false;
+            btnExec.classList.add("done");
+            btnExec.innerHTML =
+              '<i class="fab fa-whatsapp"></i> Kirim Struk WA';
+
+            // Otomatis buka WA setelah database dipastikan sukses
+            bukaWhatsappStruk(detail.noWa, detail.teksStruk);
           } else {
             showToast(
-              "Gagal memperbarui Spreadsheet: " +
-                (res ? res.error : "Koneksi terputus"),
+              "Gagal menyimpan ke Spreadsheet: " + (res?.error || "Coba lagi."),
               "error",
             );
-            btnWA.disabled = false;
-            btnWA.innerHTML =
-              '<i class="fab fa-whatsapp"></i> Coba Kirim WA Lagi';
+            btnExec.disabled = false;
+            btnExec.innerHTML =
+              '<i class="fas fa-check-double"></i> Selesaikan Akad';
           }
         } catch (e) {
-          showToast("Gagal memperbarui database.", "error");
-          btnWA.disabled = false;
-          btnWA.innerHTML =
-            '<i class="fab fa-whatsapp"></i> Coba Kirim WA Lagi';
+          showToast("Koneksi terputus saat menyimpan data.", "error");
+          btnExec.disabled = false;
+          btnExec.innerHTML =
+            '<i class="fas fa-check-double"></i> Selesaikan Akad';
         }
       }
 
+      function bukaWhatsappStruk(noWa, teksStruk) {
+        const encoded = encodeURIComponent(teksStruk);
+        if (noWa) {
+          window.open(`https://wa.me/${noWa}?text=${encoded}`, "_blank");
+        } else {
+          showToast(
+            "Nomor WA kosong! Struk disalin, silakan tempel manual di WA.",
+            "error",
+          );
+          navigator.clipboard?.writeText(teksStruk);
+        }
+      }
+
+      function salinStrukPeserta(id) {
+        const detail = getDetailPesertaById(id);
+        if (!detail) return;
+        navigator.clipboard.writeText(detail.teksStruk).then(() => {
+          showToast(`Struk ${detail.p.nama} disalin ke clipboard!`, "success");
+        });
+      }
+
+      // RIWAYAT CHECKOUT HARI INI
+      function getTodayKey() {
+        return new Date().toISOString().slice(0, 10);
+      }
+
+      function loadRiwayatHariIni() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(HIST_STORAGE_KEY));
+          if (raw && raw.date === getTodayKey() && Array.isArray(raw.items)) {
+            return raw.items;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function simpanKeRiwayatHariIni(item) {
+        const items = loadRiwayatHariIni();
+        items.unshift(item);
+        localStorage.setItem(
+          HIST_STORAGE_KEY,
+          JSON.stringify({ date: getTodayKey(), items: items.slice(0, 30) }),
+        );
+        renderRiwayatHariIni();
+      }
+
+      function renderRiwayatHariIni() {
+        const items = loadRiwayatHariIni();
+        document.getElementById("histCount").textContent = items.length;
+        const listEl = document.getElementById("historyList");
+
+        if (items.length === 0) {
+          listEl.innerHTML = "Belum ada transaksi checkout hari ini.";
+          return;
+        }
+
+        listEl.style.textAlign = "left";
+        listEl.innerHTML = items
+          .map(
+            (it, idx) => `
+            <div class="history-row">
+              <div>
+                <div style="color:#fff; font-weight:600;">${it.nama} <span style="color:#888; font-size:0.72rem;">(${it.id})</span></div>
+                <div style="color:#999; font-size:0.72rem;">
+                  ${it.waktu} • Mitra: ${it.mitra} • Kembali: <b style="color:var(--primary);">Rp ${it.kembali.toLocaleString("id-ID")}</b>
+                </div>
+              </div>
+              <button type="button" class="btn-mini" onclick="salinRiwayatIndex(${idx})">
+                <i class="fas fa-copy"></i> Struk
+              </button>
+            </div>
+          `,
+          )
+          .join("");
+      }
+
+      function salinRiwayatIndex(idx) {
+        const items = loadRiwayatHariIni();
+        if (items[idx]?.struk) {
+          navigator.clipboard.writeText(items[idx].struk).then(() => {
+            showToast("Struk riwayat disalin!", "success");
+          });
+        }
+      }
+
+      function toggleHistory() {
+        const body = document.getElementById("historyBody");
+        const chev = document.getElementById("histChev");
+        body.classList.toggle("open");
+        chev.className = body.classList.contains("open")
+          ? "fas fa-chevron-up"
+          : "fas fa-chevron-down";
+      }
+
+      // INISIALISASI HALAMAN
       initOilInputs();
+      renderRiwayatHariIni();
+      syncOilPricesFromServer();
     </script>
   </body>
 </html>
